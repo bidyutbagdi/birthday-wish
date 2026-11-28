@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Drag to Spin</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Poppins:wght@500&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #05060a;
+      }
+      body {
+        overflow: hidden;
+        font-family: "Poppins", system-ui, sans-serif;
+      }
+      #world {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+        perspective: 1100px;
+        color: #fff;
+        touch-action: none;
+        cursor: grab;
+        background: radial-gradient(ellipse at center, #1a1245, #05060a 72%);
+      }
+      #world:active {
+        cursor: grabbing;
+      }
+      #stars {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .wt {
+        position: absolute;
+        top: 8%;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font:
+          italic 400 clamp(22px, 5vw, 36px) "Cormorant Garamond",
+          Georgia,
+          serif;
+        color: #fffc;
+        z-index: 2;
+        padding: 0 16px;
+      }
+      .hint {
+        position: absolute;
+        bottom: calc(6% + env(safe-area-inset-bottom, 0px));
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #fff7;
+      }
+      #ring {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+      }
+      .wc {
+        --w: clamp(110px, 24vw, 170px);
+        position: absolute;
+        width: var(--w);
+        height: calc(var(--w) * 1.4);
+        left: calc(var(--w) / -2);
+        top: calc(var(--w) * -0.7);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 30px #8b6bff66;
+        border: 2px solid #fff3;
+      }
+      .wc img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        display: block;
+      }
+      #pick {
+        position: absolute;
+        left: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        z-index: 5;
+        background: #fffd;
+        color: #111;
+        border-radius: 99px;
+        padding: 9px 15px;
+        font:
+          500 11px "Poppins",
+          sans-serif;
+        cursor: pointer;
+      }
+      #pick input {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="world">
+      <canvas id="stars"></canvas>
+      <div class="wt" id="title">A whole new world of you</div>
+      <div id="ring"></div>
+      <div class="hint">Drag to spin</div>
+      <label id="pick"
+        >Add your photos<input id="files" type="file" accept="image/*" multiple
+      /></label>
+    </div>
+    <script>
+      const CONFIG = {
+        title: "A whole new world of you",
+        cards: 8,
+        photos: [] /* paste image URLs here */,
+      };
+      const $ = (s) => document.querySelector(s),
+        rnd = (a, b) => a + Math.random() * (b - a);
+      document.getElementById("title").textContent = CONFIG.title;
+      function ph(i) {
+        const h = [18, 340, 200, 150, 35, 280, 10, 190][i % 8];
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,78%)"/><stop offset="1" stop-color="hsl(${(h + 40) % 360},45%,42%)"/></linearGradient></defs><rect width="400" height="560" fill="url(#g)"/><circle cx="200" cy="220" r="66" fill="hsl(${h},30%,22%)" opacity=".75"/><path d="M50 560c0-120 60-180 150-180s150 60 150 180z" fill="hsl(${h},30%,22%)" opacity=".75"/></svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+      const ring = $("#ring"),
+        sec = $("#world"),
+        N = CONFIG.cards;
+      for (let i = 0; i < N; i++) {
+        const d = document.createElement("div");
+        d.className = "wc";
+        d.innerHTML = '<img alt="">';
+        ring.append(d);
+      }
+      function setPhotos() {
+        [...ring.children].forEach((c, i) => {
+          const p = CONFIG.photos;
+          c.firstChild.src = p.length ? p[i % p.length] : ph(i);
+        });
+      }
+      setPhotos();
+      $("#files").onchange = (e) => {
+        const u = [...e.target.files].map((f) => URL.createObjectURL(f));
+        if (u.length) {
+          CONFIG.photos = u;
+          setPhotos();
+        }
+      };
+      const layout = () => {
+        const r = Math.min(sec.clientWidth * 0.36, 300);
+        [...ring.children].forEach(
+          (c, i) =>
+            (c.style.transform = `rotateY(${(i * 360) / N}deg) translateZ(${r}px)`),
+        );
+      };
+      layout();
+      addEventListener("resize", layout);
+      let ang = 0,
+        vel = 0.25,
+        drag = false,
+        lx = 0;
+      sec.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("#pick")) return;
+        drag = true;
+        lx = e.clientX;
+      });
+      addEventListener("pointerup", () => (drag = false));
+      sec.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        vel = (e.clientX - lx) * 0.3;
+        ang += vel;
+        lx = e.clientX;
+      });
+      const cv = $("#stars"),
+        g = cv.getContext("2d");
+      let W,
+        H,
+        st = [];
+      const rs = () => {
+        W = cv.width = sec.clientWidth;
+        H = cv.height = sec.clientHeight;
+        st = Array.from({ length: 140 }, () => ({
+          x: rnd(-1, 1),
+          y: rnd(-1, 1),
+          z: rnd(0.1, 1),
+        }));
+      };
+      rs();
+      addEventListener("resize", rs);
+      (function loop() {
+        if (!drag) {
+          ang += vel;
+          vel += (0.25 - vel) * 0.02;
+        }
+        ring.style.transform = `rotateX(-8deg) rotateY(${ang}deg)`;
+        g.clearRect(0, 0, W, H);
+        g.fillStyle = "#fff";
+        for (const p of st) {
+          p.z -= 0.0025;
+          if (p.z <= 0.03) p.z = 1;
+          const px = W / 2 + (p.x / p.z) * W * 0.22,
+            py = H / 2 + (p.y / p.z) * H * 0.22,
+            sz = (1 - p.z) * 2.6;
+          if (px < 0 || px > W || py < 0 || py > H) continue;
+          g.globalAlpha = 1 - p.z * 0.6;
+          g.fillRect(px, py, sz, sz);
+        }
+        g.globalAlpha = 1;
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

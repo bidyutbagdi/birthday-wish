@@ -57,15 +57,15 @@ export default function Home() {
           <PhotoGrid
             className="!h-screen"
             photos={[
-              "/ref/photo1.jpg",
-              "/ref/photo2.jpg",
-              "/ref/photo3.jpg",
-              "/ref/photo4.jpg",
-              "/ref/photo5.jpg",
-              "/ref/photo6.jpg",
-              "/ref/photo7.jpg",
-              "/ref/photo8.jpg",
-              "/ref/photo9.jpg",
+              "/ref/G3.JPEG",
+              "/ref/g2.jpeg",
+              "/ref/G4.JPEG",
+              "/ref/G5.JPEG",
+              "/ref/G6.JPEG",
+              "/ref/G7.JPEG",
+              "/ref/G8.JPEG",
+              "/ref/G9.JPEG",
+              "/ref/1.JPEG",
             ]}
           />
         </section>
