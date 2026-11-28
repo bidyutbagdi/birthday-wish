@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const photos = [
+  "/ref/wp.jpg",
   "/ref/girl.jpg",
   "/ref/girl2.jpg",
   "/ref/girl3.jpg",

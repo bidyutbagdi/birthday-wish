@@ -279,16 +279,22 @@ function CardModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={handleBackdropClick}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      onClick={handleBackdropClick}
+    >
       <div className="relative max-w-md w-full mx-4">
-        <button onClick={handleClose} className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10">
+        <button
+          onClick={handleClose}
+          className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10"
+        >
           <X className="w-8 h-8" />
         </button>
 
         <div style={{ perspective: "1000px" }} className="w-full">
           <div
             ref={cardRef}
-            className="relative cursor-pointer rounded-[16px] bg-[#1F2121] p-4 transition-all duration-500 ease-out w-full"
+            className="relative cursor-pointer rounded-2xl bg-[#1F2121] p-4 transition-all duration-500 ease-out w-full"
             style={{
               transformStyle: "preserve-3d",
               boxShadow:
@@ -298,17 +304,25 @@ function CardModal() {
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
-            <div className="relative w-full mb-4" style={{ aspectRatio: "3 / 4" }}>
+            <div
+              className="relative w-full mb-4"
+              style={{ aspectRatio: "3 / 4" }}
+            >
               <img
                 loading="lazy"
-                className="absolute inset-0 h-full w-full rounded-[16px] bg-[#000000] object-cover"
+                className="absolute inset-0 h-full w-full rounded-2xl bg-[#000000] object-cover"
                 alt={selectedCard.alt}
                 src={selectedCard.imageUrl || "/placeholder.svg"}
-                style={{ boxShadow: "rgba(0, 0, 0, 0.05) 0px 5px 6px 0px", opacity: 1 }}
+                style={{
+                  boxShadow: "rgba(0, 0, 0, 0.05) 0px 5px 6px 0px",
+                  opacity: 1,
+                }}
               />
             </div>
 
-            <h3 className="text-white text-lg font-semibold mb-4 text-center">{selectedCard.title}</h3>
+            <h3 className="text-white text-lg font-semibold mb-4 text-center">
+              {selectedCard.title}
+            </h3>
 
             <div className="flex gap-2">
               <button
@@ -327,14 +341,18 @@ function CardModal() {
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-black outline-none transition duration-300 ease-out hover:opacity-80 active:scale-[0.97]"
                 style={{ backgroundColor: "#31b8c6" }}
               >
-                <Heart className="h-4 w-4" strokeWidth={1.8} fill={isFavorited ? "currentColor" : "none"} />
+                <Heart
+                  className="h-4 w-4"
+                  strokeWidth={1.8}
+                  fill={isFavorited ? "currentColor" : "none"}
+                />
               </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 /* =========================

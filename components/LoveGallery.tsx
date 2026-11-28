@@ -1,10 +1,7 @@
 "use client";
 
 import { Caveat } from "next/font/google";
-import {
-  DraggableCardBody,
-  DraggableCardContainer,
-} from "./DraggableCards";
+import { DraggableCardBody, DraggableCardContainer } from "./DraggableCards";
 
 const handwriting = Caveat({
   subsets: ["latin"],
@@ -24,7 +21,8 @@ const handwriting = Caveat({
 // ];
 
 const images = [
-  "/ref/girl2.jpg",
+  "/ref/wp.jpg",
+  "/ref/g2.jpeg",
   "/ref/girl3.jpg",
   "/ref/girl4.jpg",
   "/ref/girl5.jpg",
@@ -37,6 +35,7 @@ const images = [
 ];
 
 const captions = [
+  "Forever 🫶",
   "Cutie 🥹",
   "Baddie 😎",
   "Pretty ✨",
@@ -46,6 +45,8 @@ const captions = [
   "Beautiful 🌸",
   "Dream Girl 💫",
   "Queen 👑",
+  "My Favorite 💖",
+  "One of a Kind 💝",
 ];
 
 const positions = [
@@ -58,6 +59,8 @@ const positions = [
   "bottom-[10%] left-[18%] rotate-[-10deg]",
   "bottom-[12%] left-[45%] rotate-[5deg]",
   "bottom-[8%] right-[15%] rotate-[-7deg]",
+  "top-[28%] left-[25%] rotate-[-4deg]",
+  "bottom-[28%] right-[28%] rotate-[8deg]",
 ];
 
 export default function LoveGallery() {
@@ -73,7 +76,7 @@ export default function LoveGallery() {
         before:inset-0
         before:pointer-events-none
         before:bg-[linear-gradient(rgba(120,110,90,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(120,110,90,0.12)_1px,transparent_1px)]
-        before:bg-[size:40px_40px]
+        before:bg-size:[40px_40px]
 
         after:absolute
         after:inset-0

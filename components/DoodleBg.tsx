@@ -155,6 +155,7 @@ function scatterNoOverlap(rng: () => number, count: number, opts: ScatterOpts): 
 /* ---------- photos ---------- */
 
 const PHOTO_SOURCES = [
+  "/ref/wp.jpg",
   "/ref/girl.jpg",
   "/ref/girl2.jpg",
   "/ref/girl4.jpg",

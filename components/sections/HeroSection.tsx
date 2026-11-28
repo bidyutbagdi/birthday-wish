@@ -8,7 +8,8 @@ const path =
 
 // Local photos from /public/ref — resolve to /ref/*.jpg at runtime.
 const imgs = [
-  { src: "/ref/heart.jpg" },
+  { src: "/ref/2.jpeg" },
+  { src: "/ref/1.jpeg" },
   { src: "/ref/girl.jpg" },
   { src: "/ref/girl2.jpg" },
   { src: "/ref/girl3.jpg" },
@@ -39,8 +40,6 @@ const imgs = [
 //   { src: "/pipis/pipi14.jpg" },
 // ];
 
-
-
 export const HeroSection = () => {
   return (
     <section className="relative overflow-hidden flex min-h-screen w-full flex-col overflow-x-hidden bg-[#FAFAF7]">
@@ -60,7 +59,7 @@ export const HeroSection = () => {
 
       {/* Top row: quiet date stamp, nothing else competing for attention */}
       <div className="hero-mono flex items-center justify-between px-8 pt-8 text-[11px] uppercase tracking-[0.25em] text-[#8A8A80] sm:px-14">
-        <span>Aug 5</span>
+        <span>Dec 4</span>
         {/* <span>One more lap</span> */}
       </div>
 
@@ -70,12 +69,18 @@ export const HeroSection = () => {
           <span className="font-light">Happy</span>
           <br />
           <span className="font-bold">Birthday</span>
-          <br/>
-          <span className="font-bold mt-1 text-amber-500">Sweety</span>
+          <br />
+          <span className="font-bold mt-1 text-amber-500">
+            Golu Priyo Mondal
+          </span>
         </h1>
         <div className="mt-6 h-px w-16 bg-[#9C7A3F]" />
         <p className="hero-body mt-6 max-w-sm text-base leading-relaxed text-[#4A4A42]">
-       wishing you a day filled with love, laughter, and all the happiness your heart can hold. May this year bring you endless joy and unforgettable memories. Happy Birthday!
+          Happy Birthday, My GOLUU! ❤️🥺 I can't promise you a perfect life, but
+          I promise to stand beside you through every storm and sunshine. I may
+          not be perfect, but my heart will always choose you. **If I get a
+          thousand lifetimes, I'll find you and fall in love with you in every
+          single one.** You are my forever. ❤️🫂
         </p>
       </div>
 
