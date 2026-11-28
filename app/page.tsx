@@ -11,6 +11,8 @@ import { Section } from "lucide-react";
 import DoodleBackgroundDemo from "@/components/DoodleBg";
 import FloatingNotes from "@/components/Butterfly";
 import ShowtimeCountdown from "@/components/Curtain";
+import PhotoGrid from "@/components/sections/PhotoGrid";
+import RubRevealPendulum from "@/components/sections/RubReveal";
 
 export default function Home() {
   return (
@@ -20,18 +22,6 @@ export default function Home() {
       targetDate={new Date("2026-04-12T00:00:00+05:30")}
     >
       <div className=" h-full w-full overflow-x-hidden overflow-y-scroll snap-y snap-mandatory bg-zinc-50 dark:bg-black select-none scroll-smooth">
-        {/* <section className="h-screen w-full snap-start snap-always shrink-0">
-     
-
-      </section> */}
-
-        {/* <ToggleSection /> */}
-        {/* <BirthdayMagic /> */}
-
-        {/* <StellarCardGallerySingle/> */}
-        {/* <StellarCardGallerySingle/> */}
-        {/* <HeroSection /> */}
-
         <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <iframe
             src="/birthday.html"
@@ -57,16 +47,44 @@ export default function Home() {
 
         <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <DoodleBackgroundDemo />
-
-          {/* Actual book */}
-          {/* <div className="flex  h-screen overflow-hidden flex-col flex-1 items-center justify-center bg-zinc-50 font-sans ">
-                           <Book/>  
-              </div> */}
         </section>
 
         <section className="h-screen w-full snap-start overflow-y-scroll snap-always shrink-0 relative ">
           <StellarCardGallerySingle />
         </section>
+
+        <section className="h-screen w-full snap-start snap-always shrink-0 overflow-hidden relative z-10">
+          <PhotoGrid
+            className="!h-screen"
+            photos={[
+              "/ref/photo1.jpg",
+              "/ref/photo2.jpg",
+              "/ref/photo3.jpg",
+              "/ref/photo4.jpg",
+              "/ref/photo5.jpg",
+              "/ref/photo6.jpg",
+              "/ref/photo7.jpg",
+              "/ref/photo8.jpg",
+              "/ref/photo9.jpg",
+            ]}
+          />
+        </section>
+
+        {/* RubReveal + Pendulum card: ek hi tag, dono sections apne aap bante hain */}
+        <RubRevealPendulum
+          rub={{
+            photo: "/ref/g2.jpeg",
+            heading: "Happy Birthday",
+            wish: "Yahan apna birthday message likhein.",
+          }}
+          card={{
+            photo: "/ref/g3.jpeg",
+            name: "Sweety",
+            line: "Queen of smiles & late night chats",
+            small: "Official birthday girl",
+            footer: "Born to shine, one more year of you.",
+          }}
+        />
 
         <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <iframe
