@@ -57,15 +57,25 @@ export default function Home() {
           <PhotoGrid
             className="!h-dvh"
             photos={[
-              "/ref/G3.JPEG",
-              "/ref/g2.jpeg",
-              "/ref/G4.JPEG",
-              "/ref/G5.JPEG",
-              "/ref/G6.JPEG",
-              "/ref/G7.JPEG",
-              "/ref/G8.JPEG",
-              "/ref/G9.JPEG",
-              "/ref/1.JPEG",
+              "/ref/K.jpeg",
+              "/ref/L.jpeg",
+              "/ref/M.jpeg",
+              "/ref/N.jpeg",
+              "/ref/O.jpeg",
+              "/ref/P.jpeg",
+              "/ref/Q.jpeg",
+              "/ref/R.jpeg",
+              "/ref/S.jpeg",
+              "/ref/A.jpeg",
+              "/ref/B.jpeg",
+              "/ref/C.jpeg",
+              "/ref/D.jpeg",
+              "/ref/E.jpeg",
+              "/ref/F.jpeg",
+              "/ref/G.jpeg",
+              "/ref/H.jpeg",
+              "/ref/I.jpeg",
+              "/ref/J.jpeg",
             ]}
           />
         </section>
@@ -73,13 +83,13 @@ export default function Home() {
         {/* RubReveal + Pendulum card: ek hi tag, dono sections apne aap bante hain */}
         <RubRevealPendulum
           rub={{
-            photo: "/ref/g2.jpeg",
+            photo: "/ref/T.jpeg",
             heading: "Happy Birthday",
             wish: "Yahan apna birthday message likhein.",
           }}
           card={{
-            photo: "/ref/g3.jpeg",
-            name: "Sweety",
+            photo: "/ref/Z.png",
+            name: "Goluu..",
             line: "Queen of smiles & late night chats",
             small: "Official birthday girl",
             footer: "Born to shine, one more year of you.",

@@ -16,10 +16,15 @@ type NewWorldProps = {
 const DEFAULT_CARDS: string[] = [
   // '/ref/photo1.jpg',
   // '/ref/photo2.jpg',
-  "/ref/g2.jpeg",
-  "/ref/girl.jpg",
-  "/ref/girl1.jpg",
-  "/ref/girl2.jpg",
+  "/ref/A.jpeg",
+  "/ref/D.jpeg",
+  "/ref/Z.png",
+  "/ref/T.jpeg",
+  "/ref/K.jpeg",
+  "/ref/Q.jpeg",
+  "/ref/T.jpeg",
+  "/ref/L.jpeg",
+  "/ref/G.jpeg",
 ];
 
 const DEFAULT_CAPTIONS = [

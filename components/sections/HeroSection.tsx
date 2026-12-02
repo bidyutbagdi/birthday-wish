@@ -8,19 +8,19 @@ const path =
 
 // Local photos from /public/ref — resolve to /ref/*.jpg at runtime.
 const imgs = [
-  { src: "/ref/2.jpeg" },
   { src: "/ref/1.jpeg" },
-  { src: "/ref/girl.jpg" },
-  { src: "/ref/girl2.jpg" },
-  { src: "/ref/girl3.jpg" },
-  { src: "/ref/girl4.jpg" },
-  { src: "/ref/girl5.jpg" },
-  { src: "/ref/girl6.jpg" },
-  { src: "/ref/girl7.jpg" },
-  { src: "/ref/girl8.jpg" },
-  { src: "/ref/girl9.jpg" },
-  { src: "/ref/girl10.jpg" },
-  { src: "/ref/girl11.jpg" },
+  { src: "/ref/2.jpeg" },
+  { src: "/ref/g2.jpeg" },
+  { src: "/ref/G3.jpeg" },
+  { src: "/ref/G4.jpeg" },
+  { src: "/ref/G5.jpeg" },
+  { src: "/ref/G6.jpeg" },
+  { src: "/ref/G7.jpeg" },
+  { src: "/ref/G8.jpeg" },
+  { src: "/ref/G9.jpeg" },
+  { src: "/ref/H.jpg" },
+  { src: "/ref/G3.jpeg" },
+  { src: "/ref/G3.jpeg" },
 ];
 
 // const imgs = [
