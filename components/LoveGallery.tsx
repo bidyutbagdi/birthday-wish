@@ -8,23 +8,32 @@ const handwriting = Caveat({
   weight: ["400", "500", "600", "700"],
 });
 
-const NAME = "Pipi"; // yahan naam badal lena
+const NAME = "Goluu.."; // yahan naam badal lena
 const BG = "/ref/bg.png"; // background photo ka path
 
 const images = [
-  "/ref/wp.jpg",
-  "/ref/g2.jpeg",
-  "/ref/girl3.jpg",
-  "/ref/girl4.jpg",
-  "/ref/girl5.jpg",
-  "/ref/girl6.jpg",
-  "/ref/girl7.jpg",
-  "/ref/girl8.jpg",
-  "/ref/girl9.jpg",
-  "/ref/girl10.jpg",
-  "/ref/girl11.jpg",
+  "/ref/K.jpeg",
+  "/ref/L.jpeg",
+  "/ref/M.jpeg",
+  "/ref/N.jpeg",
+  "/ref/O.jpeg",
+  "/ref/P.jpeg",
+  "/ref/Q.jpeg",
+  "/ref/R.jpeg",
+  "/ref/S.jpeg",
+  "/ref/A.jpeg",
+  "/ref/B.jpeg",
+  "/ref/C.jpeg",
+  "/ref/D.jpeg",
+  "/ref/E.jpeg",
+  "/ref/F.jpeg",
+  "/ref/G.jpeg",
+  "/ref/H.jpeg",
+  "/ref/I.jpeg",
+  "/ref/J.jpeg",
 ];
 
+// har photo ke neeche ka caption (19 chahiye, kam hue to ghoom ke repeat honge)
 const captions = [
   "Forever 🫶",
   "Cutie 🥹",
@@ -37,6 +46,14 @@ const captions = [
   "Queen 👑",
   "My Favorite 💖",
   "One of a Kind 💝",
+  "Smile Queen 😊",
+  "Pure Magic 🪄",
+  "My Happy Place 🏡",
+  "Princess 👸",
+  "Heart Stealer 💘",
+  "Gorgeous 🌷",
+  "My Everything 💞",
+  "Always Us 🫂",
 ];
 
 // x, y: 0 se 1 (0 = left/top, 1 = right/bottom), r = rotation
@@ -53,7 +70,19 @@ const layout = [
   { x: 0.72, y: 0.96, r: -6 },
   { x: 0.22, y: 0.6, r: 4 },
   { x: 0.78, y: 0.58, r: -5 },
+  // 8 naye
+  { x: 0.15, y: 0.36, r: -6 },
+  { x: 0.85, y: 0.34, r: 8 },
+  { x: 0.38, y: 0.52, r: 6 },
+  { x: 0.62, y: 0.5, r: -8 },
+  { x: 0.12, y: 0.88, r: -5 },
+  { x: 0.88, y: 0.86, r: 7 },
+  { x: 0.5, y: 0.7, r: -3 },
+  { x: 0.42, y: 0.82, r: 4 },
 ];
+
+// photos kitni bhi hon, layout khatam hone par ghoom ke wapas shuru, crash nahi hoga
+const pos = (i: number) => layout[i % layout.length];
 
 const tapeColors = [
   "#f9a8d4cc",
@@ -108,7 +137,7 @@ export default function LoveGallery() {
       y: 0,
       vx: 0,
       vy: 0,
-      r: layout[i].r,
+      r: pos(i).r,
       vr: 0,
       w: 0,
       h: 0,
@@ -159,8 +188,8 @@ export default function LoveGallery() {
     measure();
     list.forEach((b, i) => {
       const { W, H } = size.current;
-      b.x = (W - b.w) * layout[i].x;
-      b.y = (H - b.h) * layout[i].y;
+      b.x = (W - b.w) * pos(i).x;
+      b.y = (H - b.h) * pos(i).y;
       if (b.el) b.el.style.visibility = "visible";
     });
 
@@ -422,16 +451,16 @@ export default function LoveGallery() {
         >
           {/* washi tape */}
           <div
-            className="absolute -top-3 left-1/2 h-5 w-16 sm:h-6 sm:w-20 -translate-x-1/2 rotate-[-3deg] pointer-events-none rounded-[2px]"
+            className="absolute -top-4 left-1/2 h-5 w-16 sm:h-6 sm:w-20 -translate-x-1/2 rotate-[-3deg] pointer-events-none rounded-[2px]"
             style={{ background: tapeColors[index % tapeColors.length] }}
           />
 
           <div className="relative">
             <img
               src={img}
-              alt={captions[index]}
+              alt={captions[index % captions.length]}
               draggable={false}
-              className="aspect-square w-full rounded-sm object-cover pointer-events-none select-none"
+              className="aspect-[3/4] w-full rounded-sm object-cover object-top pointer-events-none select-none"
             />
             <div className="absolute -bottom-3 -right-3 text-3xl sm:text-4xl z-50 pointer-events-none drop-shadow-md">
               ❤️
@@ -441,7 +470,7 @@ export default function LoveGallery() {
           <p
             className={`mt-2 text-center text-neutral-700 text-lg sm:text-3xl font-semibold ${handwriting.className} pointer-events-none`}
           >
-            {captions[index]}
+            {captions[index % captions.length]}
           </p>
         </div>
       ))}

@@ -26,11 +26,14 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useAnimationControls,
-} from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+
+/* ------------------------------ easy settings ------------------------------ */
+
+// butterfly kitni badi dikhe (1 = pehle jitni, 1.6 = 60% badi)
+const BUTTERFLY_SCALE = 1.6;
+// sabse upar rakhne ke liye bada z-index (photos / cards ke upar)
+const LAYER_Z = 80;
 
 /* ---------------------------------- data ---------------------------------- */
 
@@ -100,7 +103,7 @@ function buildFlightPath(
   start: { x: number; y: number },
   end: { x: number; y: number },
   bounds: { width: number; height: number },
-  margin = 40
+  margin = 40,
 ) {
   const dist = Math.hypot(end.x - start.x, end.y - start.y);
   const dirX = end.x - start.x;
@@ -111,14 +114,20 @@ function buildFlightPath(
 
   // longer hops get more waypoints (windier), short hops stay quick/direct
   const segments =
-    dist > 380 ? Math.round(rand(4, 6)) : dist > 160 ? Math.round(rand(2, 4)) : 1;
+    dist > 380
+      ? Math.round(rand(4, 6))
+      : dist > 160
+        ? Math.round(rand(2, 4))
+        : 1;
 
   // pick a "flight character" per hop so the shape varies flight to flight
   const style = Math.random();
   const wobbleScale =
-    style < 0.25 ? rand(0.05, 0.1) // near-direct dart
-    : style < 0.7 ? rand(0.12, 0.26) // typical meander
-    : rand(0.28, 0.42); // wide, loopy swing
+    style < 0.25
+      ? rand(0.05, 0.1) // near-direct dart
+      : style < 0.7
+        ? rand(0.12, 0.26) // typical meander
+        : rand(0.28, 0.42); // wide, loopy swing
 
   // alternate offset side per waypoint sometimes, sometimes commit to
   // one side (an S-curve vs. a single bow) — both happen in nature
@@ -130,7 +139,8 @@ function buildFlightPath(
     const baseX = start.x + dirX * t;
     const baseY = start.y + dirY * t;
     const side = alternate ? (i % 2 === 0 ? 1 : -1) : 1;
-    const mag = side * rand(0.6, 1) * wobbleScale * dist * Math.sin(Math.PI * t);
+    const mag =
+      side * rand(0.6, 1) * wobbleScale * dist * Math.sin(Math.PI * t);
     points.push({
       x: clamp(baseX + (perpX / perpLen) * mag, margin, bounds.width - margin),
       y: clamp(baseY + (perpY / perpLen) * mag, margin, bounds.height - margin),
@@ -186,9 +196,10 @@ function WingPair({
       }}
     >
       <defs>
+        {/* wings ab zyada gehre / opaque taaki photo ke upar saaf dikhein */}
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={accent} stopOpacity={0.85} />
-          <stop offset="100%" stopColor={accent} stopOpacity={0.42} />
+          <stop offset="0%" stopColor={accent} stopOpacity={0.98} />
+          <stop offset="100%" stopColor={accent} stopOpacity={0.75} />
         </linearGradient>
       </defs>
 
@@ -200,12 +211,17 @@ function WingPair({
            C 54 55, 34 52, 20 44
            C 10 38, 3 28, 4 18 Z"
         fill={`url(#${gradId})`}
-        stroke={accent}
-        strokeOpacity={0.35}
-        strokeWidth={0.6}
+        stroke="#ffffff"
+        strokeOpacity={0.9}
+        strokeWidth={1.1}
       />
       {/* forewing venation, fanned from the wing root */}
-      <g stroke="rgba(15,12,10,0.32)" strokeWidth={0.7} fill="none" strokeLinecap="round">
+      <g
+        stroke="rgba(15,12,10,0.38)"
+        strokeWidth={0.8}
+        fill="none"
+        strokeLinecap="round"
+      >
         <path d="M6 20 C 24 16, 42 14, 60 17" />
         <path d="M6 22 C 22 24, 40 26, 58 28" />
         <path d="M8 30 C 22 32, 36 36, 50 42" />
@@ -219,18 +235,31 @@ function WingPair({
            C 46 56, 36 52, 26 50
            C 16 48, 6 46, 4 42 Z"
         fill={`url(#${gradId})`}
-        opacity={0.92}
-        stroke={accent}
-        strokeOpacity={0.3}
-        strokeWidth={0.6}
+        opacity={0.98}
+        stroke="#ffffff"
+        strokeOpacity={0.85}
+        strokeWidth={1}
       />
-      <g stroke="rgba(15,12,10,0.28)" strokeWidth={0.6} fill="none" strokeLinecap="round">
+      <g
+        stroke="rgba(15,12,10,0.34)"
+        strokeWidth={0.7}
+        fill="none"
+        strokeLinecap="round"
+      >
         <path d="M8 46 C 18 52, 26 58, 34 66" />
         <path d="M6 44 C 14 50, 20 58, 24 68" />
       </g>
       {/* small eyespot for character */}
-      <circle cx="30" cy="63" r="3.4" fill="none" stroke={accent} strokeOpacity={0.55} strokeWidth={0.7} />
-      <circle cx="30" cy="63" r="1.2" fill={accent} fillOpacity={0.6} />
+      <circle
+        cx="30"
+        cy="63"
+        r="3.4"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity={0.85}
+        strokeWidth={0.9}
+      />
+      <circle cx="30" cy="63" r="1.2" fill="#ffffff" fillOpacity={0.9} />
     </motion.svg>
   );
 }
@@ -253,8 +282,20 @@ function NoteWings({
         position: "relative",
       }}
     >
-      <WingPair side="right" idPrefix={idPrefix} accent={accent} flapMs={flapMs} delay={0} />
-      <WingPair side="left" idPrefix={idPrefix} accent={accent} flapMs={flapMs} delay={0} />
+      <WingPair
+        side="right"
+        idPrefix={idPrefix}
+        accent={accent}
+        flapMs={flapMs}
+        delay={0}
+      />
+      <WingPair
+        side="left"
+        idPrefix={idPrefix}
+        accent={accent}
+        flapMs={flapMs}
+        delay={0}
+      />
 
       {/* body: thorax + tapered abdomen */}
       <div
@@ -265,7 +306,7 @@ function NoteWings({
           width: 4,
           height: 8,
           borderRadius: "50%",
-          background: "rgba(18,15,13,0.85)",
+          background: "rgba(18,15,13,0.9)",
           transform: "translateX(-50%)",
         }}
       />
@@ -278,7 +319,7 @@ function NoteWings({
           height: 26,
           borderRadius: "40%",
           background:
-            "linear-gradient(180deg, rgba(18,15,13,0.85), rgba(18,15,13,0.5))",
+            "linear-gradient(180deg, rgba(18,15,13,0.9), rgba(18,15,13,0.55))",
           transform: "translateX(-50%)",
         }}
       />
@@ -295,10 +336,22 @@ function NoteWings({
           overflow: "visible",
         }}
       >
-        <path d="M20 20 C 14 12, 8 8, 4 4" stroke="rgba(18,15,13,0.75)" strokeWidth={1} fill="none" strokeLinecap="round" />
-        <path d="M20 20 C 26 12, 32 8, 36 4" stroke="rgba(18,15,13,0.75)" strokeWidth={1} fill="none" strokeLinecap="round" />
-        <circle cx="4" cy="4" r="1.4" fill="rgba(18,15,13,0.8)" />
-        <circle cx="36" cy="4" r="1.4" fill="rgba(18,15,13,0.8)" />
+        <path
+          d="M20 20 C 14 12, 8 8, 4 4"
+          stroke="rgba(18,15,13,0.8)"
+          strokeWidth={1}
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path
+          d="M20 20 C 26 12, 32 8, 36 4"
+          stroke="rgba(18,15,13,0.8)"
+          strokeWidth={1}
+          fill="none"
+          strokeLinecap="round"
+        />
+        <circle cx="4" cy="4" r="1.4" fill="rgba(18,15,13,0.85)" />
+        <circle cx="36" cy="4" r="1.4" fill="rgba(18,15,13,0.85)" />
       </svg>
     </div>
   );
@@ -338,15 +391,17 @@ function FlyingNote({
         const speeds = path.map(() => rand(70, 130));
         const segLengths: number[] = [];
         for (let i = 1; i < path.length; i++) {
-          segLengths.push(Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
+          segLengths.push(
+            Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y),
+          );
         }
         const segDurations = segLengths.map((len, i) =>
-          Math.max(0.35, len / speeds[i])
+          Math.max(0.35, len / speeds[i]),
         );
         const totalDuration = clamp(
           segDurations.reduce((a, b) => a + b, 0),
           1.4,
-          7
+          7,
         );
 
         // build a "times" array proportional to each segment's share of
@@ -384,16 +439,19 @@ function FlyingNote({
         pos = next;
 
         // after each arrival, roll for what happens next: keep flying,
-        // settle and flutter in place, or fade out of sight for a
-        // while (sometimes briefly, sometimes a long, still pause)
-        // before fading back in somewhere new.
+        // settle and flutter in place, or (kam der ke liye) fade out
+        // aur kahin aur wapas aa jao.
         if (!cancelled && alive.current) {
           const roll = Math.random();
 
-          if (roll < 0.22) {
+          if (roll < 0.25) {
             // settle for a moment — like landing on a bloom
             const hoverJitters = Math.round(rand(2, 4));
-            for (let h = 0; h < hoverJitters && !cancelled && alive.current; h++) {
+            for (
+              let h = 0;
+              h < hoverJitters && !cancelled && alive.current;
+              h++
+            ) {
               await controls.start({
                 x: pos.x + rand(-6, 6),
                 y: pos.y + rand(-6, 6),
@@ -401,17 +459,16 @@ function FlyingNote({
                 transition: { duration: rand(0.3, 0.5), ease: "easeInOut" },
               });
             }
-          } else if (roll < 0.47) {
-            // vanish — fade out, hold invisible (sometimes just a beat,
-            // sometimes a long still pause), then reappear elsewhere
+          } else if (roll < 0.33) {
+            // vanish: pehle se kam baar (8%) aur chhota pause,
+            // taaki butterflies zyadatar screen par dikhte rahein
             await controls.start({
               opacity: 0,
-              transition: { duration: rand(0.5, 0.9), ease: "easeInOut" },
+              transition: { duration: rand(0.4, 0.7), ease: "easeInOut" },
             });
             setInvisible(true);
 
-            const longPause = Math.random() < 0.3;
-            const hiddenMs = longPause ? rand(3200, 6500) : rand(600, 2000);
+            const hiddenMs = rand(400, 1200);
             await new Promise((resolve) => setTimeout(resolve, hiddenMs));
             if (cancelled || !alive.current) return;
 
@@ -422,7 +479,7 @@ function FlyingNote({
 
             await controls.start({
               opacity: 1,
-              transition: { duration: rand(0.6, 1), ease: "easeOut" },
+              transition: { duration: rand(0.5, 0.8), ease: "easeOut" },
             });
           }
           // else: no pause, straight into the next flight path
@@ -463,9 +520,10 @@ function FlyingNote({
         animate={{ y: [0, -4, 0] }}
         transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
         style={{
+          scale: BUTTERFLY_SCALE,
           filter: hovered
-            ? "drop-shadow(0 2px 6px rgba(0,0,0,0.45))"
-            : "drop-shadow(0 1px 3px rgba(0,0,0,0.3))",
+            ? "drop-shadow(0 0 8px rgba(255,255,255,0.85)) drop-shadow(0 3px 8px rgba(0,0,0,0.55))"
+            : "drop-shadow(0 0 5px rgba(255,255,255,0.6)) drop-shadow(0 2px 5px rgba(0,0,0,0.45))",
           transition: "filter 0.3s ease",
         }}
       >
@@ -477,7 +535,13 @@ function FlyingNote({
 
 /* ------------------------------- opened card -------------------------------- */
 
-function OpenedNote({ note, onClose }: { note: NoteData; onClose: () => void }) {
+function OpenedNote({
+  note,
+  onClose,
+}: {
+  note: NoteData;
+  onClose: () => void;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -514,12 +578,23 @@ function OpenedNote({ note, onClose }: { note: NoteData; onClose: () => void }) 
       >
         {/* paper grain */}
         <svg
-          style={{ position: "absolute", inset: 0, opacity: 0.05, mixBlendMode: "overlay", pointerEvents: "none" }}
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: 0.05,
+            mixBlendMode: "overlay",
+            pointerEvents: "none",
+          }}
           width="100%"
           height="100%"
         >
           <filter id="fn-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} stitchTiles="stitch" />
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.85"
+              numOctaves={2}
+              stitchTiles="stitch"
+            />
             <feColorMatrix type="saturate" values="0" />
           </filter>
           <rect width="100%" height="100%" filter="url(#fn-grain)" />
@@ -634,7 +709,7 @@ export default function FloatingNotes({
 
   const openNote = useMemo(
     () => notes.find((n) => n.id === openId) || null,
-    [notes, openId]
+    [notes, openId],
   );
 
   return (
@@ -644,7 +719,7 @@ export default function FloatingNotes({
       style={{
         position: "absolute",
         inset: 0,
-        zIndex: 5,
+        zIndex: LAYER_Z,
         pointerEvents: "none",
       }}
     >
@@ -660,7 +735,7 @@ export default function FloatingNotes({
             bounds={bounds}
             onOpen={setOpenId}
           />
-        )
+        ),
       )}
 
       <AnimatePresence>

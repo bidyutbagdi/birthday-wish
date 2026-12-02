@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
@@ -13,7 +14,54 @@ import {
 // RubReveal + PendulumCard  (ek hi file mein)
 // Default export  -> dono sections ek ke baad ek (snap scroll ke saath)
 // Named exports   -> { RubReveal, PendulumCard } alag-alag use karne ke liye
+//
+// Naya kya hai:
+//  RubReveal   -> rub karte waqt sunehri sparkles, photo par slow zoom (Ken Burns),
+//                 gold frame + ornaments, photo ke neeche glowing caption,
+//                 kaafi rub karne par confetti blast, hint finger animation
+//  PendulumCard-> girte hue confetti, tairte hue balloons, naam par shimmer,
+//                 card par chamakti sheen, flip karne par confetti burst
 // ============================================================
+
+// ---------------- helpers ----------------
+const GOLD_SET = ["#e9cf93", "#f3e6c8", "#ffffff", "#e7a9b6", "#d6b25e"];
+const CONFETTI_SET = [
+  "#e9cf93",
+  "#e7a9b6",
+  "#c4566b",
+  "#f3e6c8",
+  "#a98bc4",
+  "#ffffff",
+];
+
+type Particle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  g: number;
+  drag: number;
+  life: number;
+  max: number;
+  size: number;
+  rot: number;
+  vr: number;
+  color: string;
+  kind: 0 | 1; // 0 = sparkle star, 1 = confetti paper
+};
+
+// 4-point sparkle
+function star(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  c.beginPath();
+  c.moveTo(x, y - r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.quadraticCurveTo(x, y, x, y + r);
+  c.quadraticCurveTo(x, y, x - r, y);
+  c.quadraticCurveTo(x, y, x, y - r);
+  c.fill();
+}
+
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 // ---------------- RubReveal ----------------
 type RubProps = {
@@ -28,6 +76,21 @@ type RubProps = {
 
 const PAPER = "#f3f1ec";
 
+const rrCss = `
+.rr-photo{position:absolute;inset:0;background-size:cover;background-position:center;animation:rr-kb 16s ease-in-out infinite alternate;will-change:transform}
+@keyframes rr-kb{from{transform:scale(1.02)}to{transform:scale(1.13) translate(-1.5%,-1%)}}
+.rr-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#1a0b1f88 100%),linear-gradient(180deg,#0000 55%,#1a0b1fcc 100%)}
+.rr-cap{position:absolute;left:0;right:0;bottom:7%;text-align:center;padding:0 16px;pointer-events:none;font:italic 400 clamp(22px,4.2vw,40px) Georgia,serif;color:#fff7e0;letter-spacing:.04em;text-shadow:0 0 14px #ffd98acc,0 0 34px #e98aa0aa,0 2px 6px #0008;animation:rr-glow 3.2s ease-in-out infinite}
+@keyframes rr-glow{0%,100%{opacity:.82;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.rr-hint{position:absolute;left:0;right:0;bottom:4.5%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;font:500 11px system-ui;letter-spacing:.22em;color:#8a847a;transition:opacity .7s ease,transform .7s ease}
+.rr-hint-off{opacity:0;transform:translateY(10px)}
+.rr-finger{font-size:26px;line-height:1;display:inline-block;animation:rr-wig 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes rr-wig{0%,100%{transform:translateX(-26px) rotate(-12deg)}50%{transform:translateX(26px) rotate(12deg)}}
+.rr-hint-txt{animation:rr-pulse 2.2s ease-in-out infinite}
+@keyframes rr-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.rr-photo,.rr-cap,.rr-finger,.rr-hint-txt{animation:none}}
+`;
+
 export function RubReveal({
   photo,
   heading = "Happy Birthday",
@@ -38,13 +101,21 @@ export function RubReveal({
 }: RubProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fxRef = useRef<HTMLCanvasElement>(null);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     const sec = sectionRef.current;
     const cv = canvasRef.current;
-    if (!sec || !cv) return;
+    const fx = fxRef.current;
+    if (!sec || !cv || !fx) return;
     const ctx = cv.getContext("2d");
-    if (!ctx) return;
+    const fctx = fx.getContext("2d");
+    if (!ctx || !fctx) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     let lastW = 0;
     let down = false;
@@ -57,6 +128,109 @@ export function RubReveal({
     let idle = 0;
     let running = false;
 
+    // sparkle / confetti system
+    const parts: Particle[] = [];
+    let fxRaf = 0;
+    let fxRunning = false;
+    let travel = 0; // kitna rub kiya (total distance)
+    let celebrated = false;
+    let said = false;
+
+    const fxStep = () => {
+      const dpr = window.devicePixelRatio || 1;
+      fctx.setTransform(1, 0, 0, 1, 0, 0);
+      fctx.clearRect(0, 0, fx.width, fx.height);
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.life++;
+        if (p.life >= p.max) {
+          parts.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g;
+        p.vx *= p.drag;
+        p.rot += p.vr;
+        const t = p.life / p.max;
+        fctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+        fctx.fillStyle = p.color;
+        if (p.kind === 0) {
+          star(fctx, p.x, p.y, p.size * (1 - t * 0.5));
+        } else {
+          fctx.save();
+          fctx.translate(p.x, p.y);
+          fctx.rotate(p.rot);
+          fctx.fillRect(-p.size / 2, -p.size * 0.8, p.size, p.size * 1.6);
+          fctx.restore();
+        }
+      }
+      fctx.globalAlpha = 1;
+      if (parts.length) fxRaf = requestAnimationFrame(fxStep);
+      else {
+        fxRunning = false;
+        fctx.setTransform(1, 0, 0, 1, 0, 0);
+        fctx.clearRect(0, 0, fx.width, fx.height);
+      }
+    };
+    const fxKick = () => {
+      if (!fxRunning) {
+        fxRunning = true;
+        fxRaf = requestAnimationFrame(fxStep);
+      }
+    };
+
+    const sparkle = (x: number, y: number) => {
+      if (reduce || parts.length > 160) return;
+      const n = Math.random() < 0.5 ? 1 : 2;
+      for (let i = 0; i < n; i++) {
+        parts.push({
+          x: x + (Math.random() - 0.5) * brush * 0.6,
+          y: y + (Math.random() - 0.5) * brush * 0.6,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -0.3 - Math.random() * 0.9,
+          g: 0.012,
+          drag: 0.99,
+          life: 0,
+          max: 35 + Math.random() * 30,
+          size: 3 + Math.random() * 5,
+          rot: 0,
+          vr: 0,
+          color: pick(GOLD_SET),
+          kind: 0,
+        });
+      }
+      fxKick();
+    };
+
+    const blast = () => {
+      if (reduce) return;
+      const W = sec.clientWidth;
+      const H = sec.clientHeight;
+      for (let i = 0; i < 120; i++) {
+        const ox = [0.15, 0.5, 0.85][i % 3] * W;
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+        const sp = 6 + Math.random() * 9;
+        parts.push({
+          x: ox,
+          y: H * 0.96,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          g: 0.22,
+          drag: 0.985,
+          life: 0,
+          max: 110 + Math.random() * 70,
+          size: 5 + Math.random() * 4,
+          rot: Math.random() * 6,
+          vr: (Math.random() - 0.5) * 0.5,
+          color: pick(CONFETTI_SET),
+          kind: 1,
+        });
+      }
+      fxKick();
+    };
+
     const paint = () => {
       const dpr = window.devicePixelRatio || 1;
       const r = sec.getBoundingClientRect();
@@ -66,11 +240,49 @@ export function RubReveal({
       if (W < 1 || H < 1) return;
       cv.width = W * dpr;
       cv.height = H * dpr;
+      fx.width = W * dpr;
+      fx.height = H * dpr;
       brush = Math.max(70, Math.min(220, W * 0.18));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
       ctx.fillStyle = PAPER;
       ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center";
+
+      // gold double frame
+      ctx.strokeStyle = "#b08a3e";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(16, 16, W - 32, H - 32);
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.globalAlpha = 1;
+
+      // corner ornaments
+      ctx.fillStyle = "#b08a3e";
+      ctx.font = "18px Georgia, serif";
+      ctx.fillText("✦", 16, 36);
+      ctx.fillText("✦", W - 16, 36);
+      ctx.fillText("✦", 16, H - 20);
+      ctx.fillText("✦", W - 16, H - 20);
+
+      // halke scattered sparkles on the paper (fixed pattern)
+      let s = 7;
+      const rnd = () => {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        return s / 4294967296;
+      };
+      for (let i = 0; i < 26; i++) {
+        const x = 40 + rnd() * (W - 80);
+        const y = 40 + rnd() * (H - 80);
+        const cx = Math.abs(x - W / 2) < W * 0.32 && Math.abs(y - H / 2) < 90;
+        if (cx) continue;
+        ctx.globalAlpha = 0.12 + rnd() * 0.22;
+        ctx.fillStyle = i % 3 === 0 ? "#c4566b" : "#b08a3e";
+        star(ctx, x, y, 3 + rnd() * 5);
+      }
+      ctx.globalAlpha = 1;
       ctx.textAlign = "center";
 
       ctx.fillStyle = "#b08a3e";
@@ -81,11 +293,24 @@ export function RubReveal({
       ctx.font = `${Math.min(86, W * 0.13)}px Georgia, serif`;
       ctx.fillText(heading, W / 2, H / 2 + 10);
 
+      // flourish under heading
+      ctx.strokeStyle = "#b08a3e";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 90, H / 2 + 30);
+      ctx.lineTo(W / 2 - 14, H / 2 + 30);
+      ctx.moveTo(W / 2 + 14, H / 2 + 30);
+      ctx.lineTo(W / 2 + 90, H / 2 + 30);
+      ctx.stroke();
+      ctx.fillStyle = "#c4566b";
+      ctx.font = "13px Georgia, serif";
+      ctx.fillText("♥", W / 2, H / 2 + 35);
+
       ctx.fillStyle = "#6b655b";
       ctx.font = "italic 15px Georgia, serif";
       const maxW = Math.min(W * 0.8, 520);
       let line = "";
-      let y = H / 2 + Math.min(62, H * 0.1) + 10;
+      let y = H / 2 + Math.min(62, H * 0.1) + 24;
       for (const w of wish.split(" ")) {
         const t = line + w + " ";
         if (ctx.measureText(t).width > maxW && line) {
@@ -95,10 +320,6 @@ export function RubReveal({
         } else line = t;
       }
       ctx.fillText(line, W / 2, y);
-
-      ctx.fillStyle = "#8a847a";
-      ctx.font = "11px system-ui";
-      ctx.fillText(hint, W / 2, H * 0.95);
 
       dirty = null;
       cover = document.createElement("canvas");
@@ -202,6 +423,21 @@ export function RubReveal({
         stamp(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n);
       mark(a, b);
       kick();
+
+      // sparkles + hint hide + confetti blast
+      if (!said) {
+        said = true;
+        setStarted(true);
+      }
+      sparkle(b[0], b[1]);
+      travel += dist;
+      if (
+        !celebrated &&
+        travel > Math.max(sec.clientWidth, sec.clientHeight) * 5
+      ) {
+        celebrated = true;
+        blast();
+      }
     };
 
     const onDown = (e: PointerEvent) => {
@@ -236,13 +472,14 @@ export function RubReveal({
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(fxRaf);
       ro.disconnect();
       cv.removeEventListener("pointerdown", onDown);
       cv.removeEventListener("pointermove", onMove);
       cv.removeEventListener("pointerup", onUp);
       cv.removeEventListener("pointerleave", onLeave);
     };
-  }, [heading, kicker, wish, hint]);
+  }, [heading, kicker, wish]);
 
   return (
     <section
@@ -250,13 +487,18 @@ export function RubReveal({
       aria-label="Rub the page to reveal a photo"
       className={`relative h-svh min-h-[520px] w-full overflow-hidden bg-[#f3f1ec] ${className}`}
     >
+      <style>{rrCss}</style>
       <p className="sr-only">
         {heading}. {wish}
       </p>
       <div
-        className="absolute inset-0 bg-cover bg-center"
+        className="rr-photo"
         style={{ backgroundImage: `url("${photo}")` }}
       />
+      <div className="rr-vig" aria-hidden="true" />
+      <p className="rr-cap" aria-hidden="true">
+        ✦ {heading} ✦
+      </p>
       {/* touch-action: pan-y keeps vertical page scrolling working on phones */}
       <canvas
         ref={canvasRef}
@@ -264,6 +506,19 @@ export function RubReveal({
         style={{ touchAction: "pan-y" }}
         aria-hidden="true"
       />
+      {/* sparkles + confetti layer (clicks isse pass ho jaate hain) */}
+      <canvas
+        ref={fxRef}
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      />
+      <div
+        className={`rr-hint ${started ? "rr-hint-off" : ""}`}
+        aria-hidden="true"
+      >
+        <span className="rr-finger">👆</span>
+        <span className="rr-hint-txt">{hint}</span>
+      </div>
     </section>
   );
 }
@@ -314,18 +569,23 @@ const css = `
  background:radial-gradient(circle at 12% 64%,#e7a9b6 0 3px,#0000 3.5px),radial-gradient(circle at 87% 42%,#e9cf93 0 2.5px,#0000 3px),radial-gradient(circle at 80% 80%,#f3e6c8 0 2px,#0000 2.5px),radial-gradient(circle at 22% 28%,#e9cf93 0 2px,#0000 2.5px),linear-gradient(180deg,#4a2a47,#34192f)}
 .pc-ph-wrap{position:absolute;left:36px;top:66px;width:152px;height:146px;box-sizing:border-box;padding:4px;border:1.5px solid #b08a3e;border-radius:76px 76px 12px 12px}
 .pc-ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:72px 72px 8px 8px}
-.pc-nm{position:absolute;left:12px;right:12px;top:218px;text-align:center;font:italic 400 32px/1.1 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a2037}
+.pc-nm{position:absolute;left:12px;right:12px;top:218px;text-align:center;font:italic 400 32px/1.1 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a2037;
+ background:linear-gradient(100deg,#3a2037 32%,#c9a24d 50%,#3a2037 68%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:pc-shim 4.5s ease-in-out infinite}
+@keyframes pc-shim{0%{background-position:120% 0}100%{background-position:-120% 0}}
 .pc-ln{position:absolute;left:24px;right:24px;top:258px;text-align:center;font:italic 400 12.5px/1.35 Georgia,serif;color:#6b4c5c}
 .pc-perf{position:absolute;left:16px;right:16px;top:299px;border-top:1.5px dashed #b9a98c}
 .pc-cut{position:absolute;top:292px;width:14px;height:14px;border-radius:50%;background:#f3f1ec;box-shadow:inset 0 1px 2px #0003}
 .pc-cl{left:-7px}
 .pc-cr{right:-7px}
 .pc-sm{position:absolute;left:0;right:0;top:309px;text-align:center;font:500 10.5px system-ui;letter-spacing:.12em;color:#8a6a2f}
+.pc-sheen{position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(115deg,#0000 40%,#ffffff70 50%,#0000 60%);background-size:260% 100%;background-position:150% 0;animation:pc-sheen 5.5s ease-in-out 2.4s infinite}
+@keyframes pc-sheen{0%,55%{background-position:150% 0}100%{background-position:-150% 0}}
 .pc-back{transform:rotateY(180deg) translateZ(3px);background:linear-gradient(165deg,#4a2a47,#2c1428);color:#f3e6c8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 30px 58px;gap:12px}
 .pc-back::after{content:"";position:absolute;inset:12px;border:1px solid #b08a3e;border-radius:8px;opacity:.7;pointer-events:none}
 .pc-back h3{margin:0;font:italic 400 30px/1.1 Georgia,serif;color:#e9cf93}
 .pc-back p{margin:0;font:400 13.5px/1.55 Georgia,serif;color:#f3e6c8cc}
-.pc-star{color:#b08a3e;font-size:16px;line-height:1}
+.pc-star{color:#b08a3e;font-size:16px;line-height:1;display:inline-block;animation:pc-spin 6s linear infinite}
+@keyframes pc-spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.3)}100%{transform:rotate(360deg) scale(1)}}
 .pc-bar{position:absolute;left:36px;right:36px;bottom:30px;height:20px;opacity:.75;background:repeating-linear-gradient(90deg,#e9cf93 0 2px,#0000 2px 4px,#e9cf93 4px 5px,#0000 5px 8px,#e9cf93 8px 11px,#0000 11px 13px)}
 .pc-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#24102b 0%,#3d1d3e 55%,#5a2745 100%)}
 .pc-bg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -333,9 +593,21 @@ const css = `
 .pc-bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#24102b99,#24102b55 50%,#24102bb3)}
 .pc-tw{animation:pc-tw 2.8s ease-in-out infinite}
 @keyframes pc-tw{0%,100%{opacity:.55}50%{opacity:1}}
-.pc-ft{position:absolute;left:0;right:0;bottom:6%;text-align:center;padding:0 16px;font:italic 400 clamp(18px,2.6vw,26px) Georgia,serif;color:#f3e6c8}
-.pc-tap{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#bba5b6;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.pc-in .pc-lan{animation:pc-drop .01ms forwards}.pc-tw{animation:none}}
+.pc-bob{animation:pc-bob 5.5s ease-in-out infinite}
+@keyframes pc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.pc-fall{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pc-fall i{position:absolute;top:-4%;border-radius:2px;opacity:0;animation:pc-fall linear infinite}
+.pc-sec:not(.pc-in) .pc-fall i{animation-play-state:paused}
+@keyframes pc-fall{0%{transform:translate3d(0,-6vh,0) rotate(0);opacity:0}8%{opacity:.9}100%{transform:translate3d(var(--dx),108svh,0) rotate(var(--rot));opacity:.75}}
+.pc-burst{position:absolute;left:50%;top:340px;width:0;height:0;pointer-events:none;z-index:6}
+.pc-burst i{position:absolute;left:0;top:0;border-radius:2px;opacity:0;animation:pc-pop 1.6s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes pc-pop{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 190px)) rotate(var(--rot)) scale(1);opacity:0}}
+.pc-ft{position:absolute;left:0;right:0;bottom:6%;text-align:center;padding:0 16px;font:italic 400 clamp(18px,2.6vw,26px) Georgia,serif;color:#f3e6c8;opacity:0;text-shadow:0 0 18px #e9cf9366}
+.pc-in .pc-ft{animation:pc-fade 1.4s ease 1.6s forwards}
+@keyframes pc-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.pc-tap{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#bba5b6;pointer-events:none;animation:pc-pulse 2.2s ease-in-out infinite}
+@keyframes pc-pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pc-in .pc-lan{animation:pc-drop .01ms forwards}.pc-tw,.pc-bob,.pc-nm,.pc-sheen,.pc-star,.pc-tap{animation:none}.pc-fall{display:none}.pc-ft{opacity:1;animation:none!important}.pc-nm{-webkit-text-fill-color:#3a2037}}
 `;
 
 // Evening party background (string lights, balloons, glowing bokeh, confetti) drawn in code, no image file needed
@@ -347,6 +619,21 @@ function rng(seed: number) {
   };
 }
 const rd = (n: number) => Math.round(n * 10) / 10;
+
+// girte hue confetti (fixed pattern, SSR-safe)
+const FALL = (() => {
+  const r = rng(23);
+  return Array.from({ length: 26 }, () => ({
+    left: rd(r() * 100),
+    w: Math.round(5 + r() * 5),
+    h: Math.round(9 + r() * 8),
+    c: CONFETTI_SET[Math.floor(r() * CONFETTI_SET.length)],
+    dur: rd(7 + r() * 7),
+    delay: rd(r() * -14),
+    dx: Math.round((r() - 0.5) * 140),
+    rot: Math.round(360 + r() * 720),
+  }));
+})();
 
 type Balloon = {
   x: number;
@@ -503,33 +790,42 @@ function Backdrop() {
           key={i}
           transform={`translate(${b.x} ${b.y}) rotate(${b.rot}) scale(${b.k})`}
         >
-          <path
-            d="M0 64 C-14 110 14 140 0 190 S-10 250 4 300"
-            fill="none"
-            stroke="#f3e6c8"
-            strokeWidth="1.6"
-            opacity="0.55"
-          />
-          <path
-            d="M-7 70 L0 60 L7 70 Z"
-            fill={
-              b.c === "gold"
-                ? "#9b7a2c"
-                : b.c === "rose"
-                  ? "#8e3048"
-                  : "#5d3a78"
-            }
-          />
-          <ellipse cx="0" cy="0" rx="46" ry="58" fill={`url(#pcb-${b.c})`} />
-          <ellipse
-            cx="-17"
-            cy="-26"
-            rx="8"
-            ry="15"
-            transform="rotate(25 -17 -26)"
-            fill="#fff"
-            opacity="0.38"
-          />
+          {/* andar wala g bobbing karta hai, bahar wala position/rotation rakhta hai */}
+          <g
+            className="pc-bob"
+            style={{
+              animationDelay: `${-i * 0.9}s`,
+              animationDuration: `${4.8 + (i % 3) * 0.9}s`,
+            }}
+          >
+            <path
+              d="M0 64 C-14 110 14 140 0 190 S-10 250 4 300"
+              fill="none"
+              stroke="#f3e6c8"
+              strokeWidth="1.6"
+              opacity="0.55"
+            />
+            <path
+              d="M-7 70 L0 60 L7 70 Z"
+              fill={
+                b.c === "gold"
+                  ? "#9b7a2c"
+                  : b.c === "rose"
+                    ? "#8e3048"
+                    : "#5d3a78"
+              }
+            />
+            <ellipse cx="0" cy="0" rx="46" ry="58" fill={`url(#pcb-${b.c})`} />
+            <ellipse
+              cx="-17"
+              cy="-26"
+              rx="8"
+              ry="15"
+              transform="rotate(25 -17 -26)"
+              fill="#fff"
+              opacity="0.38"
+            />
+          </g>
         </g>
       ))}
 
@@ -558,6 +854,16 @@ function Backdrop() {
   );
 }
 
+type BurstItem = {
+  dx: number;
+  dy: number;
+  rot: number;
+  c: string;
+  w: number;
+  h: number;
+  d: number;
+};
+
 export function PendulumCard({
   photo,
   name = "Sweety",
@@ -575,6 +881,10 @@ export function PendulumCard({
   const wobRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [flipped, setFlipped] = useState(false);
+  const [burst, setBurst] = useState<{ id: number; items: BurstItem[] } | null>(
+    null,
+  );
+  const burstId = useRef(0);
 
   // Card drops in and starts swinging when the section scrolls into view
   useEffect(() => {
@@ -619,6 +929,25 @@ export function PendulumCard({
       tiltRef.current.style.transform = "rotateX(0deg) rotateY(0deg)";
   };
 
+  // flip ke saath confetti ka dhamaka
+  const fireBurst = () => {
+    const items: BurstItem[] = Array.from({ length: 46 }, () => {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+      const sp = 110 + Math.random() * 190;
+      return {
+        dx: Math.round(Math.cos(a) * sp),
+        dy: Math.round(Math.sin(a) * sp),
+        rot: Math.round((Math.random() - 0.5) * 900),
+        c: pick(CONFETTI_SET),
+        w: Math.round(5 + Math.random() * 5),
+        h: Math.round(9 + Math.random() * 8),
+        d: Math.round(120 + Math.random() * 260),
+      };
+    });
+    burstId.current += 1;
+    setBurst({ id: burstId.current, items });
+  };
+
   // Click: the card lifts, wobbles and turns over smoothly while the lanyard keeps swinging
   const toggle = () => {
     const card = cardRef.current;
@@ -640,6 +969,7 @@ export function PendulumCard({
       return;
     }
     busy.current = true;
+    fireBurst();
 
     // 1) the turn: slow start, fast middle, soft landing
     const turn = card.animate(
@@ -723,6 +1053,28 @@ export function PendulumCard({
           <Backdrop />
         )}
       </div>
+
+      {/* hamesha girta hua confetti */}
+      <div className="pc-fall" aria-hidden="true">
+        {FALL.map((f, i) => (
+          <i
+            key={i}
+            style={
+              {
+                left: `${f.left}%`,
+                width: f.w,
+                height: f.h,
+                background: f.c,
+                animationDuration: `${f.dur}s`,
+                animationDelay: `${f.delay}s`,
+                "--dx": `${f.dx}px`,
+                "--rot": `${f.rot}deg`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
       <div className="pc-lan">
         <div ref={hopRef} className="pc-hop">
           <svg viewBox="0 0 120 190" aria-hidden="true">
@@ -776,14 +1128,18 @@ export function PendulumCard({
                   <i className="pc-cut pc-cl" />
                   <i className="pc-cut pc-cr" />
                   <div className="pc-sm">{small}</div>
+                  <div className="pc-sheen" />
                   <div className="pc-glare" />
                 </div>
                 <div className="pc-face pc-back">
                   <span className="pc-star">✦</span>
                   <h3>{backTitle}</h3>
                   <p>{backText}</p>
-                  <span className="pc-star">✦</span>
+                  <span className="pc-star" style={{ animationDelay: "-3s" }}>
+                    ✦
+                  </span>
                   <div className="pc-bar" />
+                  <div className="pc-sheen" />
                   <div className="pc-glare" />
                 </div>
               </div>
@@ -791,6 +1147,28 @@ export function PendulumCard({
           </div>
         </div>
       </div>
+
+      {burst && (
+        <div key={burst.id} className="pc-burst" aria-hidden="true">
+          {burst.items.map((p, i) => (
+            <i
+              key={i}
+              style={
+                {
+                  width: p.w,
+                  height: p.h,
+                  background: p.c,
+                  animationDelay: `${p.d}ms`,
+                  "--dx": `${p.dx}px`,
+                  "--dy": `${p.dy}px`,
+                  "--rot": `${p.rot}deg`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
+
       <p className="pc-ft">{footer}</p>
       <p className="pc-tap">Tap the card</p>
     </section>
