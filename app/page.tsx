@@ -21,14 +21,14 @@ export default function Home() {
       showPreviewButton={true}
       targetDate={new Date("2026-04-12T00:00:00+05:30")}
     >
-      <div className=" h-full w-full overflow-x-hidden overflow-y-scroll snap-y snap-mandatory bg-zinc-50 dark:bg-black select-none scroll-smooth">
-        <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
+      <div className=" h-full w-full overflow-x-hidden overflow-y-scroll snap-y snap-proximity md:snap-mandatory bg-zinc-50 dark:bg-black select-none scroll-smooth">
+        <section className="h-dvh  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <iframe
             src="/birthday.html"
             title="Birthday Reveal"
             style={{
-              width: "100vw",
-              height: "100vh",
+              width: "100%",
+              height: "100%",
               border: "none",
               display: "block",
             }}
@@ -36,26 +36,26 @@ export default function Home() {
           />
         </section>
 
-        <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
+        <section className="h-dvh  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <HeroSection />
         </section>
 
-        <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
+        <section className="h-dvh  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <FloatingNotes />
           <LoveGallery />
         </section>
 
-        <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
+        <section className="h-dvh  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <DoodleBackgroundDemo />
         </section>
 
-        <section className="h-screen w-full snap-start overflow-y-scroll snap-always shrink-0 relative ">
+        <section className="h-dvh w-full snap-start overflow-y-scroll snap-always shrink-0 relative ">
           <StellarCardGallerySingle />
         </section>
 
-        <section className="h-screen w-full snap-start snap-always shrink-0 overflow-hidden relative z-10">
+        <section className="h-dvh w-full snap-start snap-always shrink-0 overflow-hidden relative z-10">
           <PhotoGrid
-            className="!h-screen"
+            className="!h-dvh"
             photos={[
               "/ref/G3.JPEG",
               "/ref/g2.jpeg",
@@ -86,13 +86,13 @@ export default function Home() {
           }}
         />
 
-        <section className="h-screen  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
+        <section className="h-dvh  w-full snap-start snap-always shrink-0 overflow-visible relative z-10">
           <iframe
             src="/last.html"
             title="Birthday Reveal"
             style={{
-              width: "100vw",
-              height: "100vh",
+              width: "100%",
+              height: "100%",
               border: "none",
               display: "block",
             }}

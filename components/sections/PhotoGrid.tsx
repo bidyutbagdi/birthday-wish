@@ -167,11 +167,11 @@ export default function PhotoCarouselGrid({
 
 /* All styles use the .pcg- prefix so they never clash with the project's CSS. */
 const CSS = `
-.pcg-root{position:relative;overflow:hidden;background:#111}
+.pcg-root{position:relative;overflow:hidden;background:#111;height:100dvh;min-height:480px}
 .pcg-root *{box-sizing:border-box}
-.pcg-grid{display:grid;gap:3px;grid-template-columns:repeat(2,1fr);grid-auto-rows:clamp(110px,30vw,200px);
-  grid-template-areas:'a a' 'b c' 'd d' 'e f' 'g h' 'i i'}
-@media(min-width:640px){.pcg-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(120px,19vw,190px);
+.pcg-grid{position:absolute;inset:0;display:grid;gap:3px;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);
+  grid-template-areas:'a a' 'b c' 'd e' 'f g' 'h i'}
+@media(min-width:640px){.pcg-grid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);
   grid-template-areas:'a a b c' 'a a d d' 'e f d d' 'g g h i'}}
 @media(min-width:1024px){
   .pcg-root{height:min(100svh,780px);min-height:480px}
@@ -182,7 +182,7 @@ const CSS = `
   animation:pcg-pop .9s cubic-bezier(.2,.8,.2,1) forwards}
 .pcg-tile:focus-visible{box-shadow:inset 0 0 0 2px #fff}
 .pcg-layer{position:absolute;inset:0}
-.pcg-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;
+.pcg-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;user-select:none;
   filter:saturate(.92);transition:filter .6s}
 .pcg-tile:hover img{filter:saturate(1.3) brightness(1.05)}
 .pcg-vig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 45%);opacity:.5;transition:opacity .4s}

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import MarqueeAlongSvgPath from "../LineCmp";
 
 const path =
@@ -41,8 +41,18 @@ const imgs = [
 // ];
 
 export const HeroSection = () => {
+  // Mobile has no hover, so a touched photo shows its color for a moment.
+  const [active, setActive] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const reveal = (i: number) => {
+    setActive(i);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setActive(null), 2000);
+  };
+
   return (
-    <section className="relative overflow-hidden flex min-h-screen w-full flex-col overflow-x-hidden bg-[#FAFAF7]">
+    <section className="relative flex min-h-dvh w-full flex-col overflow-hidden bg-[#FAFAF7]">
       <style jsx global>{`
         @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Work+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap");
 
@@ -57,75 +67,84 @@ export const HeroSection = () => {
         }
       `}</style>
 
-      {/* Top row: quiet date stamp, nothing else competing for attention */}
+      {/* Top row: quiet date stamp */}
       <div className="hero-mono flex items-center justify-between px-8 pt-8 text-[11px] uppercase tracking-[0.25em] text-[#8A8A80] sm:px-14">
         <span>Dec 4</span>
         {/* <span>One more lap</span> */}
       </div>
 
-      {/* Headline — centered in the upper half, generous but not stretched to fill the screen */}
-      <div className="px-8 pt-16 sm:px-14 sm:pt-20">
+      {/* Headline */}
+      <div className="pointer-events-none relative z-10 px-8 pt-10 text-center sm:px-14 sm:pt-20">
         <h1 className="hero-display text-[15vw] leading-[0.86] tracking-tight text-[#14140F] sm:text-7xl lg:text-8xl">
           <span className="font-light">Happy</span>
           <br />
           <span className="font-bold">Birthday</span>
           <br />
-          <span className="font-bold mt-1 text-amber-500">
-            Golu Priyo Mondal
-          </span>
+          <span className="font-bold mt-1 text-amber-500">Priyo Goluu</span>
         </h1>
-        <div className="mt-6 h-px w-16 bg-[#9C7A3F]" />
-        <p className="hero-body mt-6 max-w-sm text-base leading-relaxed text-[#4A4A42]">
-          Happy Birthday, My GOLUU! ❤️🥺 I can't promise you a perfect life, but
+        <div className="mx-auto mt-6 h-px w-16 bg-[#9C7A3F]" />
+      </div>
+
+      {/* The trail — centered in the remaining space, big on mobile */}
+      <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
+        <div className="pointer-events-auto w-[230vw] shrink-0 -rotate-6 sm:w-[140vw] sm:-rotate-10 lg:w-screen">
+          <MarqueeAlongSvgPath
+            path={path}
+            viewBox="0 0 996 330"
+            width="100%"
+            height="100%"
+            baseVelocity={5}
+            slowdownOnHover={true}
+            draggable={true}
+            repeat={2}
+            dragSensitivity={0.08}
+            dragVelocityDecay={0.98}
+            slowDownFactor={0.05}
+            slowDownSpringConfig={{ damping: 60, stiffness: 300 }}
+            className="h-full w-full"
+            responsive
+            grabCursor
+          >
+            {imgs.map((img, i) => (
+              <div
+                key={i}
+                onPointerDown={() => reveal(i)}
+                onClick={() => reveal(i)}
+                className="h-20 w-20 overflow-hidden rounded-lg border border-[#14140F]/15 bg-[#14140F]/5 shadow-md transition-transform duration-300 ease-out hover:scale-105 sm:h-28 sm:w-28 lg:h-32 lg:w-32"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={img.src}
+                  alt={`Memory ${i + 1}`}
+                  className={`h-full w-full object-cover transition-[filter] duration-300 ease-out hover:grayscale-0 ${
+                    active === i ? "grayscale-0" : "grayscale"
+                  }`}
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </MarqueeAlongSvgPath>
+        </div>
+      </div>
+
+      {/* Bottom: message + footer */}
+      <div className="pointer-events-none relative z-10 mt-auto px-8 pb-8 sm:px-14">
+        <p className="hero-body mb-6 max-w-sm text-base leading-relaxed text-[#4A4A42]">
+          Happy Birthday, My GOLUU! ❤️🥺 I can’t promise you a perfect life, but
           I promise to stand beside you through every storm and sunshine. I may
-          not be perfect, but my heart will always choose you. **If I get a
-          thousand lifetimes, I'll find you and fall in love with you in every
-          single one.** You are my forever. ❤️🫂
+          not be perfect, but my heart will always choose you.{" "}
+          <strong>
+            If I get a thousand lifetimes, I’ll find you and fall in love with
+            you in every single one.
+          </strong>{" "}
+          You are my forever. ❤️🫂
         </p>
-      </div>
-
-      {/* The trail — moved up under the headline, full-bleed edge to edge, tilted */}
-      <div className=" absolute top-50 left-1/2 mt-0 w-screen -rotate-10 -translate-x-1/2 ">
-        <MarqueeAlongSvgPath
-          path={path}
-          viewBox="0 0 996 330"
-          width="100%"
-          height="300"
-          baseVelocity={5}
-          slowdownOnHover={true}
-          draggable={true}
-          repeat={2}
-          dragSensitivity={0.08}
-          dragVelocityDecay={0.98}
-          slowDownFactor={0.05}
-          slowDownSpringConfig={{ damping: 60, stiffness: 300 }}
-          className="w-full h-full"
-          responsive
-          grabCursor
-        >
-          {imgs.map((img, i) => (
-            <div
-              key={i}
-              className="h-14 w-14 overflow-hidden border border-[#14140F]/15 bg-[#14140F]/5 transition-transform duration-300 ease-out hover:scale-105"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={img.src}
-                alt={`Memory ${i + 1}`}
-                className="h-full w-full object-cover grayscale transition-[filter] duration-300 ease-out hover:grayscale-0"
-                draggable={false}
-              />
-            </div>
-          ))}
-        </MarqueeAlongSvgPath>
-      </div>
-
-      {/* Remaining space stays quiet on purpose — a hairline and a small mark, nothing more */}
-      <div className="mt-auto flex items-center justify-between px-8 pb-8 sm:px-14">
-        <div className="h-px flex-1 bg-[#14140F]/10" />
-        <span className="hero-mono px-4 text-[10px] uppercase tracking-[0.25em] text-[#8A8A80]">
-          Made for you
-        </span>
+        <div className="flex items-center justify-between pt-2">
+          <div className="h-px flex-1 bg-[#14140F]/10" />
+          <span className="hero-mono px-4 text-[10px] uppercase tracking-[0.25em] text-[#8A8A80]">
+            Made for you
+          </span>
+        </div>
       </div>
     </section>
   );

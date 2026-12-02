@@ -68,7 +68,7 @@ export default function LoveGallery() {
     <DraggableCardContainer
       className="
         relative
-        min-h-screen
+        min-h-dvh
         overflow-visible
         bg-[#d9d3c7]
 
@@ -109,8 +109,8 @@ export default function LoveGallery() {
               alt={img}
               draggable={false}
               className="
-                h-56
-                w-56
+                h-32 sm:h-56
+                w-32 sm:w-56
                 rounded-lg
                 object-cover
                 pointer-events-none
@@ -137,7 +137,7 @@ export default function LoveGallery() {
                 mt-3
                 text-center
                 text-neutral-700
-                text-3xl
+                text-xl sm:text-3xl
                 font-semibold
                 ${handwriting.className}
                 pointer-events-none

@@ -62,6 +62,8 @@ export function RubReveal({
       const r = sec.getBoundingClientRect();
       const W = r.width;
       const H = r.height;
+      // section abhi hidden / 0 size ka hai to canvas mat banao (drawImage error se bachne ke liye)
+      if (W < 1 || H < 1) return;
       cv.width = W * dpr;
       cv.height = H * dpr;
       brush = Math.max(70, Math.min(220, W * 0.18));
@@ -805,14 +807,14 @@ type BothProps = {
 
 export default function RubRevealPendulum({ rub, card = {} }: BothProps) {
   const snap =
-    "h-screen w-full snap-start snap-always shrink-0 overflow-hidden relative z-10";
+    "h-dvh w-full snap-start snap-always shrink-0 overflow-hidden relative z-10";
   return (
     <>
       <section className={snap}>
-        <RubReveal {...rub} className="!h-screen" />
+        <RubReveal {...rub} className="!h-dvh" />
       </section>
       <section className={snap}>
-        <PendulumCard {...card} className="!h-screen" />
+        <PendulumCard {...card} className="!h-dvh" />
       </section>
     </>
   );
