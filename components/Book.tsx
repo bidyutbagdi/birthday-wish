@@ -45,7 +45,7 @@ const PAGES: PageDef[] = [
         "/elements/butter.png",
         "scale-45 rotate-30 -translate-x-28 translate-y-32",
       ],
-      ["/ref/girl.jpg", "scale-33 rotate-10 translate-x-14 -translate-y-23"],
+      ["/ref/Z.png", "scale-33 rotate-10 translate-x-14 -translate-y-23"],
       [
         "/elements/frame10.png",
         "scale-65 rotate-10 translate-x-14 -translate-y-20",
@@ -68,15 +68,15 @@ const PAGES: PageDef[] = [
         "shadow-black -rotate-50 -translate-x-17 translate-y-30 scale-50",
       ],
       [
-        "/ref/girl.jpg",
+        "/ref/E.jpeg",
         "shadow-black rotate-20 translate-x-19 -translate-y-22 scale-22",
       ],
       [
-        "/ref/girl2.jpg",
+        "/ref/T.jpeg",
         "shadow-black rotate-20 translate-x-26 -translate-y-43 scale-22",
       ],
       [
-        "/ref/girl3.jpg",
+        "/ref/1.jpeg",
         "shadow-black rotate-20 translate-x-11 translate-y-1 scale-22",
       ],
       [
@@ -111,10 +111,7 @@ const PAGES: PageDef[] = [
         "/elements/starem.png",
         "scale-16 -rotate-18 translate-x-18 -translate-y-56 z-20",
       ],
-      [
-        "/ref/girl4.jpg",
-        "scale-33 rotate-17 translate-x-13 -translate-y-21 z-30",
-      ],
+      ["/ref/P.jpeg", "scale-33 rotate-17 translate-x-13 -translate-y-21 z-30"],
       [
         "/elements/frame11.png",
         "scale-75 rotate-18 translate-x-10 -translate-y-11 z-30",
@@ -155,10 +152,7 @@ const PAGES: PageDef[] = [
         "/elements/boqey.png",
         "scale-48 rotate-0 z-50 -translate-x-14 translate-y-28",
       ],
-      [
-        "/ref/girl5.jpg",
-        "scale-32 rotate-0 z-50 translate-x-19 -translate-y-32",
-      ],
+      ["/ref/N.jpeg", "scale-32 rotate-0 z-50 translate-x-19 -translate-y-32"],
       [
         "/frames/frame5.png",
         "scale-68 rotate-0 z-50 translate-x-18 -translate-y-28",
@@ -187,14 +181,8 @@ const PAGES: PageDef[] = [
         "/elements/billa5.png",
         "scale-68 rotate-0 z-50 translate-x-19 translate-y-33",
       ],
-      [
-        "/ref/girl4.jpg",
-        "scale-26 -rotate-11 z-50 translate-x-4 -translate-y-12",
-      ],
-      [
-        "/ref/girl10.jpg",
-        "scale-26 rotate-11 z-50 translate-x-16 -translate-y-40",
-      ],
+      ["/ref/A.jpeg", "scale-26 -rotate-11 z-50 translate-x-4 -translate-y-12"],
+      ["/ref/K.jpeg", "scale-26 rotate-11 z-50 translate-x-16 -translate-y-40"],
       [
         "/elements/frame8.png",
         "scale-68 rotate-0 z-50 translate-x-10 -translate-y-25",
@@ -224,13 +212,10 @@ const PAGES: PageDef[] = [
         "scale-58 rotate-0 z-50 -translate-x-6 -translate-y-40",
       ],
       [
-        "/ref/girl9.jpg",
+        "/ref/B.jpeg",
         "scale-28 -rotate-4 z-50 -translate-x-18 -translate-y-16",
       ],
-      [
-        "/ref/girl8.jpg",
-        "scale-27 rotate-10 z-50 -translate-x-11 translate-y-13",
-      ],
+      ["/ref/G.jpeg", "scale-27 rotate-10 z-50 -translate-x-11 translate-y-13"],
       [
         "/elements/frame7.png",
         "scale-68 rotate-0 z-50 -translate-x-14 translate-y-1",

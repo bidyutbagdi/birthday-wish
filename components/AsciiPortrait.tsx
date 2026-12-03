@@ -11,6 +11,76 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// ---- Music coordination: is page par aate hi baaki sab gane band, jaate hi wapas chalu ----
+const OWN = new WeakSet<HTMLMediaElement>(); // is component ka apna gana
+const SEEN = new Set<HTMLMediaElement>(); // baaki jitni audio ne play() kiya
+const HELD = new Set<HTMLMediaElement>(); // jo humne roki, wapas chalani hain
+let screensOn = 0; // kitne AsciiPortrait abhi screen par hain
+let playPatched = false;
+
+function patchPlay() {
+  if (playPatched || typeof window === "undefined") return;
+  playPatched = true;
+  const orig = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+    if (!OWN.has(this)) {
+      SEEN.add(this);
+      // is page par hain to dusra gana start hone hi na do, baad me resume karenge
+      if (screensOn > 0) {
+        HELD.add(this);
+        return Promise.resolve();
+      }
+    }
+    return orig.apply(this);
+  };
+}
+// module load par hi patch: dusre component ka gana pehle shuru ho to bhi record me aaye
+patchPlay();
+
+// document + same-origin iframes (jaise /birthday.html, /last.html) ke andar ki saari audio/video
+function collectMedia(doc: Document, out: Set<HTMLMediaElement>, depth = 0) {
+  doc
+    .querySelectorAll("audio,video")
+    .forEach((a) => out.add(a as HTMLMediaElement));
+  if (depth > 3) return;
+  doc.querySelectorAll("iframe").forEach((f) => {
+    try {
+      const d = (f as HTMLIFrameElement).contentDocument;
+      if (d) collectMedia(d, out, depth + 1);
+    } catch {
+      // cross-origin iframe: andar nahi jaa sakte
+    }
+  });
+}
+// jo bhi dusra gana chal raha hai use roko (HELD me yaad rakho)
+function sweep() {
+  const all = new Set<HTMLMediaElement>(SEEN);
+  collectMedia(document, all);
+  all.forEach((a) => {
+    if (!OWN.has(a) && !a.paused && !a.ended) {
+      a.pause();
+      HELD.add(a);
+    }
+  });
+}
+let sweepTimer: ReturnType<typeof setInterval> | null = null;
+
+function takeOver() {
+  screensOn++;
+  if (screensOn !== 1) return;
+  sweep();
+  // iframe ya script baad me gana shuru kare to use bhi roko
+  sweepTimer = setInterval(sweep, 400);
+}
+function giveBack() {
+  screensOn = Math.max(0, screensOn - 1);
+  if (screensOn !== 0) return;
+  if (sweepTimer) clearInterval(sweepTimer);
+  sweepTimer = null;
+  HELD.forEach((a) => a.play().catch(() => {}));
+  HELD.clear();
+}
+
 const COLS = 140;
 const ROWS = 88;
 
@@ -675,11 +745,7 @@ function startAscii(
       ctx.shadowBlur = 6;
       ctx.fillStyle = "#ffd9e6";
       ctx.globalAlpha = a * (0.65 + 0.35 * Math.sin(t * 2.4));
-      ctx.fillText(
-        "wish maango, phir cake par tap karo ✨",
-        cx,
-        cake.top - lhC * 2.4,
-      );
+      ctx.fillText(" Cake Er Upor Tap kor✨", cx, cake.top - lhC * 2.4);
     }
     ctx.restore();
   };
@@ -1022,7 +1088,6 @@ function startAscii(
 }
 
 export default function AsciiPortrait({
-  caption = "Happy Birthday ✦",
   color = "#f3e6c8",
   background = "#0c0710",
   petals = 70,
@@ -1042,11 +1107,26 @@ export default function AsciiPortrait({
       audio.preload = "auto";
       audio.volume = 0.8;
       audioRef.current = audio;
+      OWN.add(audio);
     }
+    patchPlay();
     // AUTOPLAY unlock: user ka pehla touch/click/key aate hi gana unmute hokar chalne lagta hai
+    // Sirf tab jab ye section screen par ho. Dusre page/section par tap se gana nahi chalega.
+    let onScreen = false;
+    const vis = new IntersectionObserver(
+      (en) => {
+        const v = en[0].isIntersecting;
+        if (v && !onScreen) takeOver(); // aate hi baaki gane pause
+        if (!v && onScreen) giveBack(); // jaate hi wapas chalu
+        onScreen = v;
+      },
+      { threshold: 0.5 },
+    );
+    vis.observe(ref.current);
+
     const events = ["pointerup", "touchend", "keydown", "click"] as const;
     const unlock = () => {
-      if (!audio) return;
+      if (!audio || !onScreen) return;
       audio.muted = mutedRef.current; // user ne mute button dabaya ho to uska hukm
       audio
         .play()
@@ -1062,6 +1142,11 @@ export default function AsciiPortrait({
     const stop = startAscii(ref.current, { background, petals, audio });
     return () => {
       stop();
+      vis.disconnect();
+      if (onScreen) {
+        onScreen = false;
+        giveBack();
+      }
       events.forEach((ev) => window.removeEventListener(ev, unlock));
       if (audio) {
         audio.pause();
@@ -1125,26 +1210,6 @@ export default function AsciiPortrait({
         >
           {muted ? "🔇" : "🔊"}
         </button>
-      )}
-      {caption && (
-        <div
-          className="ascii-cap"
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: "max(16px, env(safe-area-inset-bottom))",
-            textAlign: "center",
-            fontStyle: "italic",
-            color,
-            fontFamily: "Georgia, serif",
-            letterSpacing: ".08em",
-            pointerEvents: "none",
-            animation: "ascii-twinkle 3.5s ease-in-out infinite",
-          }}
-        >
-          {caption}
-        </div>
       )}
     </div>
   );

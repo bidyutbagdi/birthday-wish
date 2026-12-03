@@ -8,19 +8,17 @@ const path =
 
 // Local photos from /public/ref — resolve to /ref/*.jpg at runtime.
 const imgs = [
+  { src: "/ref/Z.png" },
+  { src: "/ref/T.jpeg" },
+  { src: "/ref/S.jpeg" },
+  { src: "/ref/Q.jpeg" },
+  { src: "/ref/P.jpeg" },
+  { src: "/ref/L.jpeg" },
+  { src: "/ref/K.jpeg" },
   { src: "/ref/A.jpeg" },
-  { src: "/ref/2.jpeg" },
-  { src: "/ref/g2.jpeg" },
-  { src: "/ref/G3.jpeg" },
-  { src: "/ref/G4.jpeg" },
-  { src: "/ref/G5.jpeg" },
-  { src: "/ref/G6.jpeg" },
-  { src: "/ref/G7.jpeg" },
-  { src: "/ref/G8.jpeg" },
-  { src: "/ref/G9.jpeg" },
-  { src: "/ref/H.jpg" },
-  { src: "/ref/G3.jpeg" },
-  { src: "/ref/G3.jpeg" },
+  { src: "/ref/N.jpeg" },
+  { src: "/ref/D.jpeg" },
+  { src: "/ref/X.png" },
 ];
 
 const COLORS = [
@@ -305,10 +303,11 @@ export const HeroSection = () => {
           font-variation-settings: "opsz" 144;
         }
 
-        /* Polaroid photos */
+        /* Polaroid photos.
+           Height is no longer fixed: the photo area is 3:4 (see the <img>),
+           so the frame grows with it and heads are not cropped. */
         .bd-tile {
           width: 76px;
-          height: 88px;
           background: var(--tile);
           padding: 5px 5px 16px;
           border-radius: 3px;
@@ -327,14 +326,12 @@ export const HeroSection = () => {
         @media (min-width: 640px) {
           .bd-tile {
             width: 104px;
-            height: 122px;
             padding: 6px 6px 20px;
           }
         }
         @media (min-width: 1024px) {
           .bd-tile {
             width: 120px;
-            height: 140px;
           }
         }
 
@@ -490,7 +487,7 @@ export const HeroSection = () => {
           </svg>
         </button>
         <p className="bd-hint bd-serif">
-          Goluu, candle er <b>Upor Touch</b> kor aur wish Chai Vogoban er kache
+          Goluu, candle er <b>Upor Touch</b> kor aur wish Chai
         </p>
       </div>
 
@@ -539,7 +536,7 @@ export const HeroSection = () => {
                 <img
                   src={img.src}
                   alt={`Memory ${i + 1}`}
-                  className={`h-full w-full object-cover transition-[filter] duration-300 ease-out hover:grayscale-0 ${
+                  className={`block aspect-[3/4] w-full object-cover object-[50%_8%] transition-[filter] duration-300 ease-out hover:grayscale-0 ${
                     active === i ? "grayscale-0" : "grayscale"
                   }`}
                   draggable={false}
@@ -563,7 +560,7 @@ export const HeroSection = () => {
           You are my forever. ❤️🫂
         </p>
         <button type="button" className="bd-again" onClick={replay}>
-          Abar candle jala🕯️
+          🕯️ Phir se candle jalao
         </button>
       </div>
     </section>

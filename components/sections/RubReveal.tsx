@@ -947,18 +947,18 @@ type BurstItem = {
 };
 
 const DEFAULT_WISHES = [
-  "You came into my life like spring",
-  "And quietly painted my world with colours of love",
-  "In your smile, I find my happiness",
-  "In your eyes, I see reflections of my dreams",
+  "তুই আমার জীবনে এসেছিলি বসন্তের মতো,",
+  "আর নিঃশব্দে ভালোবাসার রঙে রাঙিয়ে দিয়েছিস আমার গোটা পৃথিবীটা,",
+  "তোর হাসির মাঝেই খুঁজে পাই আমার সবটুকু সুখ,",
+  "তোর চোখের গভীরে দেখতে পাই আমার হাজারো স্বপ্নের প্রতিচ্ছবি,",
 
-  "May every season of your life be beautiful",
-  "May every dream find its way to reality",
-  "Let time change and days pass by",
-  "But your place in my heart shall remain forever",
-
-  "Happy Birthday, my Goluu",
-  "Stay with me, in every tomorrow. ❤️",
+  "তোর জীবনের প্রতিটা ঋতু হয়ে উঠুক সুন্দর,",
+  "তোর দেখা প্রতিটা স্বপ্ন একদিন বাস্তবের রূপ পাক,",
+  "সময় বদলাক, দিন পেরিয়ে যাক,",
+  "তবুও আমার হৃদয়ে তোর জায়গাটা যেন কোনোদিন না বদলায়,",
+  "শুভ জন্মদিন, আমার গোলু,",
+  "আগামী প্রতিটা সকাল, প্রতিটা বিকেল, প্রতিটা আগামীকালেও এভাবেই আমার পাশে থাকিস,",
+  "কারণ আমি শুধু আজকের জন্য নয়, আমার জীবনের প্রতিটা আগামীকালের জন্যও তোকে চাই, ❤️",
 ];
 
 export function PendulumCard({

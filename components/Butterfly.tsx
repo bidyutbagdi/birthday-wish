@@ -48,31 +48,31 @@ const DEFAULT_NOTES: NoteData[] = [
   {
     id: "n1",
     title: "01",
-    text: "Every butterfly escapes... except me. I've been happily stuck with you since day one. 🤍",
+    text: "প্রজাপতিরা সবাই উড়ে চলে যায়... শুধু আমি ছাড়া। প্রথম দিন থেকেই তোর কাছে ভালোবাসায় আটকে আছি, আর এভাবেই সুখে থাকতে চাই। 🤍",
     accent: "#D98E7E",
   },
   {
     id: "n2",
     title: "02",
-    text: "Is butterfly ki tarah meri har khushi ka raasta bhi aakhir tum tak hi aakar rukta hai. 🫶",
+    text: "প্রজাপতির মতো আমার প্রতিটি খুশির পথও শেষ পর্যন্ত তোর কাছেই এসে থেমে যায়। 🫶🤍",
     accent: "#C9A15E",
   },
   {
     id: "n3",
     title: "03",
-    text: "Tumne butterfly ko touch kiya... aur meri heartbeat phir se skip kar gayi. 😭❤️",
+    text: "তুই প্রজাপতিটাকে ছুঁয়েছো... আর আমার হৃদস্পন্দন আবারও এক মুহূর্তের জন্য থেমে গেছে। 😭❤️",
     accent: "#7E9C68",
   },
   {
     id: "n4",
     title: "04",
-    text: "Looks like you're really good at catching butterflies... no wonder you caught my heart so easily. ❤️",
+    text: "দেখে তো মনে হচ্ছে প্রজাপতি ধরতে তুই বেশ পটু... তাই হয়তো এত সহজেই আমার মনটাও চুরি করে নিয়েছিস। 🦋 ❤️",
     accent: "#B27A94",
   },
   {
     id: "n5",
     title: "05",
-    text: "This butterfly landed in your hands for a moment... my heart chose to stay there forever. 🦋",
+    text: "এই প্রজাপতিটা হয়তো কিছুক্ষণের জন্য তোর হাতে এসে বসেছিল... কিন্তু আমার হৃদয়টা চিরদিনের জন্য তোর কাছেই থেকে যাওয়ার সিদ্ধান্ত নিয়েছে। 🦋",
     accent: "#7C8FA6",
   },
 ];
