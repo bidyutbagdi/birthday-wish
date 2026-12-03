@@ -83,12 +83,12 @@ export default function Home() {
         {/* RubReveal + Pendulum card: ek hi tag, dono sections apne aap bante hain */}
         <RubRevealPendulum
           rub={{
-            photo: "/ref/T.jpeg",
+            photo: "/ref/gb.png",
             heading: "Happy Birthday",
             wish: "Yahan apna birthday message likhein.",
           }}
           card={{
-            photo: "/ref/Z.png",
+            photo: "/ref/gb.png",
             name: "Goluu..",
             line: "Queen of smiles & late night chats",
             small: "Official birthday girl",

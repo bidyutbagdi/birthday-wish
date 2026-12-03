@@ -342,7 +342,7 @@ export default function LoveGallery() {
         backgroundColor: "#c9b79c",
       }}
       className="
-        relative h-dvh w-full overflow-hidden touch-none
+        relative h-dvh w-full overflow-hidden
         [--cw:8.5rem]
         sm:[--cw:15rem]
 
