@@ -120,10 +120,7 @@ export default function Home() {
                 "radial-gradient(circle at 50% 45%, rgba(255,184,105,.14), transparent 60%)",
             }}
           />
-          <AsciiPortrait
-            className="relative"
-            caption="Happy Birthday, Goluu.. ✦"
-          />
+          <AsciiPortrait caption="Happy Birthday, Goluu.. ✦" />
         </section>
       </div>
     </ShowtimeCountdown>
