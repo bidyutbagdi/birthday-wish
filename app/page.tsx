@@ -13,6 +13,7 @@ import FloatingNotes from "@/components/Butterfly";
 import ShowtimeCountdown from "@/components/Curtain";
 import PhotoGrid from "@/components/sections/PhotoGrid";
 import RubRevealPendulum from "@/components/sections/RubReveal";
+import AsciiPortrait from "@/components/AsciiPortrait";
 
 export default function Home() {
   return (
@@ -107,6 +108,21 @@ export default function Home() {
               display: "block",
             }}
             allow="autoplay"
+          />
+        </section>
+
+        {/* ASCII portrait: sabse aakhri page */}
+        <section className="h-dvh w-full snap-start snap-always shrink-0 overflow-hidden relative z-10 flex items-center justify-center bg-[#070709]">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 45%, rgba(255,184,105,.14), transparent 60%)",
+            }}
+          />
+          <AsciiPortrait
+            className="relative"
+            caption="Happy Birthday, Goluu.. ✦"
           />
         </section>
       </div>
