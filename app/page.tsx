@@ -14,6 +14,7 @@ import ShowtimeCountdown from "@/components/Curtain";
 import PhotoGrid from "@/components/sections/PhotoGrid";
 import RubRevealPendulum from "@/components/sections/RubReveal";
 import AsciiPortrait from "@/components/AsciiPortrait";
+import BirthdayEnvelope from "@/components/BirthdayEnvelope";
 
 export default function Home() {
   return (
@@ -109,6 +110,11 @@ export default function Home() {
             }}
             allow="autoplay"
           />
+        </section>
+
+        {/* Birthday envelope: aakhri page se pehle */}
+        <section className="h-dvh w-full snap-start snap-always shrink-0 overflow-hidden relative z-10">
+          <BirthdayEnvelope name="Goluu" />
         </section>
 
         {/* ASCII portrait: sabse aakhri page */}

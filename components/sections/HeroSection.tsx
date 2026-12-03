@@ -8,7 +8,7 @@ const path =
 
 // Local photos from /public/ref — resolve to /ref/*.jpg at runtime.
 const imgs = [
-  { src: "/ref/Z.png" },
+  { src: "/ref/12.png" },
   { src: "/ref/T.jpeg" },
   { src: "/ref/S.jpeg" },
   { src: "/ref/Q.jpeg" },

@@ -32,13 +32,23 @@ function mulberry32(seed: number) {
   };
 }
 
-type Placement = { top: string; left: string; rotate: number; size: number; delay: number };
+type Placement = {
+  top: string;
+  left: string;
+  rotate: number;
+  size: number;
+  delay: number;
+};
 
 type ScatterOpts = {
-  minTop: number; maxTop: number;
-  minLeft: number; maxLeft: number;
-  minSize: number; maxSize: number;
-  minRot: number; maxRot: number;
+  minTop: number;
+  maxTop: number;
+  minLeft: number;
+  maxLeft: number;
+  minSize: number;
+  maxSize: number;
+  minRot: number;
+  maxRot: number;
   // center box to keep clear, as [min, max] percentages on each axis
   excludeTop: [number, number];
   excludeLeft: [number, number];
@@ -46,12 +56,18 @@ type ScatterOpts = {
 
 function inCenterBox(top: number, left: number, opts: ScatterOpts) {
   return (
-    top > opts.excludeTop[0] && top < opts.excludeTop[1] &&
-    left > opts.excludeLeft[0] && left < opts.excludeLeft[1]
+    top > opts.excludeTop[0] &&
+    top < opts.excludeTop[1] &&
+    left > opts.excludeLeft[0] &&
+    left < opts.excludeLeft[1]
   );
 }
 
-function scatter(rng: () => number, count: number, opts: ScatterOpts): Placement[] {
+function scatter(
+  rng: () => number,
+  count: number,
+  opts: ScatterOpts,
+): Placement[] {
   const items: Placement[] = [];
   for (let i = 0; i < count; i++) {
     let top = 0;
@@ -100,20 +116,33 @@ function overlapAmount(
   return minDist - dist; // > 0 means overlapping by that much
 }
 
-function scatterNoOverlap(rng: () => number, count: number, opts: ScatterOpts): Placement[] {
+function scatterNoOverlap(
+  rng: () => number,
+  count: number,
+  opts: ScatterOpts,
+): Placement[] {
   const placedRaw: { top: number; left: number; size: number }[] = [];
   const items: Placement[] = [];
 
   for (let i = 0; i < count; i++) {
-    let best: { top: number; left: number; size: number; rotate: number } | null = null;
+    let best: {
+      top: number;
+      left: number;
+      size: number;
+      rotate: number;
+    } | null = null;
     let bestOverlap = Infinity;
     const tries = 60;
 
     for (let t = 0; t < tries; t++) {
       const top = opts.minTop + rng() * (opts.maxTop - opts.minTop);
       const left = opts.minLeft + rng() * (opts.maxLeft - opts.minLeft);
-      const size = Math.round(opts.minSize + rng() * (opts.maxSize - opts.minSize));
-      const rotate = Math.round(opts.minRot + rng() * (opts.maxRot - opts.minRot));
+      const size = Math.round(
+        opts.minSize + rng() * (opts.maxSize - opts.minSize),
+      );
+      const rotate = Math.round(
+        opts.minRot + rng() * (opts.maxRot - opts.minRot),
+      );
 
       if (inCenterBox(top, left, opts)) continue;
 
@@ -155,18 +184,25 @@ function scatterNoOverlap(rng: () => number, count: number, opts: ScatterOpts): 
 /* ---------- photos ---------- */
 
 const PHOTO_SOURCES = [
-  "/ref/wp.jpg",
-  "/ref/girl.jpg",
-  "/ref/girl2.jpg",
-  "/ref/girl4.jpg",
-  "/ref/girl5.jpg",
-  "/ref/girl7.jpg",
-  "/ref/girl8.jpg",
-  "/ref/girl10.jpg",
-  "/ref/girl9.jpg",
+  "/ref/A.jpeg",
+  "/ref/D.jpeg",
+  "/ref/Z.png",
+  "/ref/T.jpeg",
+  "/ref/K.jpeg",
+  "/ref/Q.jpeg",
+  "/ref/T.jpeg",
+  "/ref/L.jpeg",
+  "/ref/G.jpeg",
 ];
 
-type PhotoProps = { src: string; top: string; left: string; size: number; rotate: number; delay: number };
+type PhotoProps = {
+  src: string;
+  top: string;
+  left: string;
+  size: number;
+  rotate: number;
+  delay: number;
+};
 
 function BgPhoto({ src, top, left, size, rotate, delay }: PhotoProps) {
   return (
@@ -197,7 +233,9 @@ function BgPhoto({ src, top, left, size, rotate, delay }: PhotoProps) {
 
 /* ---------- doodles: love-leaning pool ---------- */
 
-const HeartDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>) => (
+const HeartDoodle = (
+  props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>,
+) => (
   <svg viewBox="0 0 100 90" {...props}>
     <path
       d="M50 82C22 62 6 44 6 26 6 12 17 3 30 3c9 0 17 5 20 13 3-8 11-13 20-13 13 0 24 9 24 23 0 18-16 36-44 56z"
@@ -209,7 +247,9 @@ const HeartDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSV
   </svg>
 );
 
-const HeartArrowDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>) => (
+const HeartArrowDoodle = (
+  props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>,
+) => (
   <svg viewBox="0 0 100 100" {...props}>
     <g fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M50 78C28 62 15 47 15 32c0-12 9-20 19-20 7 0 13 4 16 10 3-6 9-10 16-10 10 0 19 8 19 20 0 15-13 30-35 46z" />
@@ -219,7 +259,9 @@ const HeartArrowDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<
   </svg>
 );
 
-const HeartsPairDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>) => (
+const HeartsPairDoodle = (
+  props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>,
+) => (
   <svg viewBox="0 0 100 100" {...props}>
     <g fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M38 66C22 54 12 43 12 31c0-9 7-15 15-15 5 0 10 3 12 8 2-5 7-8 12-8 8 0 15 6 15 15 0 5-2 9-5 13" />
@@ -228,7 +270,9 @@ const HeartsPairDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<
   </svg>
 );
 
-const FlowerDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>) => (
+const FlowerDoodle = (
+  props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>,
+) => (
   <svg viewBox="0 0 100 100" {...props}>
     <g fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M50 50c0-16-8-28-4-40 8 6 14 20 12 34" />
@@ -241,7 +285,9 @@ const FlowerDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGS
   </svg>
 );
 
-const StarDoodle = (props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>) => (
+const StarDoodle = (
+  props: React.JSX.IntrinsicAttributes & React.SVGProps<SVGSVGElement>,
+) => (
   <svg viewBox="0 0 100 100" {...props}>
     <path
       d="M50 8c3 16 8 26 14 32 12 3 22 8 28 10-10 4-20 9-28 12-6 10-11 22-14 30-3-8-8-20-14-30-8-3-18-8-28-12 10-2 20-7 28-10 6-6 11-16 14-32z"
@@ -278,10 +324,14 @@ export default function DoodleBackgroundDemo() {
   const photos = useMemo(() => {
     const rng = mulberry32(PHOTO_SEED);
     const placements = scatterNoOverlap(rng, PHOTO_SOURCES.length, {
-      minTop: 3, maxTop: 90,
-      minLeft: 3, maxLeft: 86,
-      minSize: 130, maxSize: 205,
-      minRot: -18, maxRot: 18,
+      minTop: 3,
+      maxTop: 90,
+      minLeft: 3,
+      maxLeft: 86,
+      minSize: 130,
+      maxSize: 205,
+      minRot: -18,
+      maxRot: 18,
       excludeTop: [30, 70],
       excludeLeft: [30, 70],
     });
@@ -292,10 +342,14 @@ export default function DoodleBackgroundDemo() {
     const rng = mulberry32(DOODLE_SEED);
     const typeRng = mulberry32(DOODLE_TYPE_SEED);
     const placements = scatter(rng, 14, {
-      minTop: 2, maxTop: 94,
-      minLeft: 2, maxLeft: 92,
-      minSize: 36, maxSize: 68,
-      minRot: -24, maxRot: 24,
+      minTop: 2,
+      maxTop: 94,
+      minLeft: 2,
+      maxLeft: 92,
+      minSize: 36,
+      maxSize: 68,
+      minRot: -24,
+      maxRot: 24,
       excludeTop: [34, 66],
       excludeLeft: [34, 66],
     });
@@ -462,7 +516,16 @@ export default function DoodleBackgroundDemo() {
           <div
             key={i}
             className="bg-doodle"
-            style={{ top, left, width: size, height: size, "--rot": `${rotate}deg`, "--delay": `${delay}s` } as CustomStyle}
+            style={
+              {
+                top,
+                left,
+                width: size,
+                height: size,
+                "--rot": `${rotate}deg`,
+                "--delay": `${delay}s`,
+              } as CustomStyle
+            }
           >
             <Comp />
           </div>

@@ -713,11 +713,11 @@
     <!-- ---------------- spotify-style mini player ---------------- -->
     <div class="player" id="musicPlayer">
       <div class="player-art">
-        <img id="artA" class="is-active" src="/ref/girl1.jpg" alt="" />
-        <img id="artB" src="/ref/girl2.jpg" alt="" />
+        <img id="artA" class="is-active" src="/ref/A.jpeg" alt="" />
+        <img id="artB" src="/ref/D.jpeg" alt="" />
       </div>
       <div class="player-info">
-        <div class="player-title">Sweety Song</div>
+        <div class="player-title">Goluu Song</div>
         <div class="player-artist">Birthday Playlist</div>
         <div class="player-progress">
           <span class="player-time" id="curTime">0:00</span>
@@ -1620,9 +1620,31 @@
       // let the mini player's play button be the first user gesture that starts it
       bgMusic.play().catch(() => {});
 
-      // ---------------- player art: crossfade through pipis/pipi1.jpg..pipi13.jpg ----------------
-      const PIPI_COUNT = 10;
-      const pipiSrc = (n) => `/ref/girl${n}.jpg`;
+      // ---------------- player art: crossfade through the PHOTOS list ----------------
+      // EDIT THIS LIST: photos shown in the player card (file names must match public/ref exactly)
+      const PHOTOS = [
+        "/ref/K.jpeg",
+        "/ref/L.jpeg",
+        "/ref/M.jpeg",
+        "/ref/N.jpeg",
+        "/ref/O.jpeg",
+        "/ref/P.jpeg",
+        "/ref/Q.jpeg",
+        "/ref/R.jpeg",
+        "/ref/S.jpeg",
+        "/ref/A.jpeg",
+        "/ref/B.jpeg",
+        "/ref/C.jpeg",
+        "/ref/D.jpeg",
+        "/ref/E.jpeg",
+        "/ref/F.jpeg",
+        "/ref/G.jpeg",
+        "/ref/H.jpeg",
+        "/ref/I.jpeg",
+        "/ref/J.jpeg",
+      ];
+      const PIPI_COUNT = PHOTOS.length;
+      const pipiSrc = (n) => PHOTOS[n - 1];
       const artA = document.getElementById("artA");
       const artB = document.getElementById("artB");
       let pipiIndex = 1; // artA currently shows pipi1
