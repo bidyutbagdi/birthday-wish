@@ -47,7 +47,7 @@ type Particle = {
   rot: number;
   vr: number;
   color: string;
-  kind: 0 | 1; // 0 = sparkle star, 1 = confetti paper
+  kind: 0 | 1 | 2; // 0 = sparkle star, 1 = confetti paper, 2 = dil (heart)
 };
 
 // 4-point sparkle
@@ -61,6 +61,24 @@ function star(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.fill();
 }
 
+const HEART_SET = ["#f4a3b8", "#e7a9b6", "#c4566b", "#ffd1dc", "#ffffff"];
+
+// chhota sa dil
+function heart(c: CanvasRenderingContext2D, x: number, y: number, s: number) {
+  c.beginPath();
+  c.moveTo(x, y + s);
+  c.bezierCurveTo(
+    x + 1.4 * s,
+    y - 0.2 * s,
+    x + 0.6 * s,
+    y - 1.1 * s,
+    x,
+    y - 0.4 * s,
+  );
+  c.bezierCurveTo(x - 0.6 * s, y - 1.1 * s, x - 1.4 * s, y - 0.2 * s, x, y + s);
+  c.fill();
+}
+
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 // ---------------- RubReveal ----------------
@@ -71,6 +89,8 @@ type RubProps = {
   kicker?: string;
   wish?: string;
   hint?: string;
+  /** Kaafi rub karne par jo surprise message dikhe */
+  note?: string;
   className?: string;
 };
 
@@ -86,6 +106,12 @@ const rrCss = `
 .rr-hint-off{opacity:0;transform:translateY(10px)}
 .rr-finger{font-size:26px;line-height:1;display:inline-block;animation:rr-wig 1.8s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes rr-wig{0%,100%{transform:translateX(-26px) rotate(-12deg)}50%{transform:translateX(26px) rotate(12deg)}}
+.rr-meter{position:absolute;left:50%;top:38px;transform:translate(-50%,-8px);display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 14px;border-radius:999px;background:#2a1530b3;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none;opacity:0;transition:opacity .5s ease,transform .5s ease;font:500 11px system-ui;letter-spacing:.14em;color:#f3e6c8;z-index:3}
+.rr-meter-on{opacity:1;transform:translate(-50%,0)}
+.rr-meter-bar{display:block;width:120px;height:4px;border-radius:4px;background:#ffffff2e;overflow:hidden}
+.rr-meter-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#e9cf93,#e7a9b6);transition:width .25s ease}
+.rr-note{position:absolute;left:50%;top:13%;width:max-content;max-width:86%;text-align:center;padding:12px 22px;border-radius:18px;background:#2a1530c7;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid #e9cf9388;color:#fff1cf;font:italic 400 clamp(16px,3.4vw,24px)/1.35 Georgia,serif;box-shadow:0 10px 40px #0006;pointer-events:none;opacity:0;transform:translate(-50%,16px) scale(.92);transition:opacity .6s ease,transform .6s cubic-bezier(.3,1.4,.5,1);z-index:3}
+.rr-note-on{opacity:1;transform:translate(-50%,0) scale(1)}
 .rr-hint-txt{animation:rr-pulse 2.2s ease-in-out infinite}
 @keyframes rr-pulse{0%,100%{opacity:.45}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.rr-photo,.rr-cap,.rr-finger,.rr-hint-txt{animation:none}}
@@ -96,13 +122,16 @@ export function RubReveal({
   heading = "Happy Birthday",
   kicker = "~  Wishing you a very  ~",
   wish = "To the most beautiful soul, may your year ahead shine as brightly as your smile.",
-  hint = "RUB THE PAGE TO REVEAL",
+  hint = "UNGLI SE RUB KARO",
+  note = "Surprise! Tum sach mein sabse khaas ho 💖",
   className = "",
 }: RubProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
   const [started, setStarted] = useState(false);
+  const [pct, setPct] = useState(0); // magic meter
+  const [done, setDone] = useState(false); // surprise note dikhe ya nahi
 
   useEffect(() => {
     const sec = sectionRef.current;
@@ -134,6 +163,8 @@ export function RubReveal({
     let fxRunning = false;
     let travel = 0; // kitna rub kiya (total distance)
     let celebrated = false;
+    let lastPct = 0;
+    let noteT: ReturnType<typeof setTimeout> | undefined;
     let said = false;
 
     const fxStep = () => {
@@ -158,6 +189,8 @@ export function RubReveal({
         fctx.fillStyle = p.color;
         if (p.kind === 0) {
           star(fctx, p.x, p.y, p.size * (1 - t * 0.5));
+        } else if (p.kind === 2) {
+          heart(fctx, p.x, p.y, p.size * (1 - t * 0.3));
         } else {
           fctx.save();
           fctx.translate(p.x, p.y);
@@ -185,6 +218,7 @@ export function RubReveal({
       if (reduce || parts.length > 160) return;
       const n = Math.random() < 0.5 ? 1 : 2;
       for (let i = 0; i < n; i++) {
+        const isHeart = Math.random() < 0.3;
         parts.push({
           x: x + (Math.random() - 0.5) * brush * 0.6,
           y: y + (Math.random() - 0.5) * brush * 0.6,
@@ -197,8 +231,8 @@ export function RubReveal({
           size: 3 + Math.random() * 5,
           rot: 0,
           vr: 0,
-          color: pick(GOLD_SET),
-          kind: 0,
+          color: isHeart ? pick(HEART_SET) : pick(GOLD_SET),
+          kind: isHeart ? 2 : 0,
         });
       }
       fxKick();
@@ -212,6 +246,7 @@ export function RubReveal({
         const ox = [0.15, 0.5, 0.85][i % 3] * W;
         const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
         const sp = 6 + Math.random() * 9;
+        const heartie = i % 4 === 0;
         parts.push({
           x: ox,
           y: H * 0.96,
@@ -221,11 +256,11 @@ export function RubReveal({
           drag: 0.985,
           life: 0,
           max: 110 + Math.random() * 70,
-          size: 5 + Math.random() * 4,
+          size: heartie ? 6 + Math.random() * 4 : 5 + Math.random() * 4,
           rot: Math.random() * 6,
           vr: (Math.random() - 0.5) * 0.5,
-          color: pick(CONFETTI_SET),
-          kind: 1,
+          color: heartie ? pick(HEART_SET) : pick(CONFETTI_SET),
+          kind: heartie ? 2 : 1,
         });
       }
       fxKick();
@@ -431,11 +466,16 @@ export function RubReveal({
       }
       sparkle(b[0], b[1]);
       travel += dist;
-      if (
-        !celebrated &&
-        travel > Math.max(sec.clientWidth, sec.clientHeight) * 5
-      ) {
+      const goal = Math.max(sec.clientWidth, sec.clientHeight) * 5;
+      const pctNow = Math.min(100, Math.floor(((travel / goal) * 100) / 2) * 2);
+      if (pctNow !== lastPct) {
+        lastPct = pctNow;
+        setPct(pctNow);
+      }
+      if (!celebrated && travel > goal) {
         celebrated = true;
+        setDone(true);
+        noteT = setTimeout(() => setDone(false), 7000);
         blast();
       }
     };
@@ -473,6 +513,7 @@ export function RubReveal({
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(fxRaf);
+      clearTimeout(noteT);
       ro.disconnect();
       cv.removeEventListener("pointerdown", onDown);
       cv.removeEventListener("pointermove", onMove);
@@ -513,6 +554,21 @@ export function RubReveal({
         aria-hidden="true"
       />
       <div
+        className={`rr-meter ${started && pct < 100 ? "rr-meter-on" : ""}`}
+        aria-hidden="true"
+      >
+        <span>✨ MAGIC {pct}%</span>
+        <span className="rr-meter-bar">
+          <i style={{ width: `${pct}%` }} />
+        </span>
+      </div>
+      <div
+        className={`rr-note ${done ? "rr-note-on" : ""}`}
+        aria-hidden={!done}
+      >
+        {note}
+      </div>
+      <div
         className={`rr-hint ${started ? "rr-hint-off" : ""}`}
         aria-hidden="true"
       >
@@ -538,6 +594,10 @@ type CardProps = {
   /** Card ke peeche (flip karne par) dikhne wala title aur message */
   backTitle?: string;
   backText?: string;
+  /** Har baar flip karne par ek naya message (array de do). Na do to ban-bane wishes dikhenge */
+  backTexts?: string[];
+  /** Photo par sunehri badge me umar, jaise 26. Hatana ho to 0 do */
+  age?: number;
   className?: string;
 };
 
@@ -583,6 +643,15 @@ const css = `
 .pc-back{transform:rotateY(180deg) translateZ(3px);background:linear-gradient(165deg,#4a2a47,#2c1428);color:#f3e6c8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 30px 58px;gap:12px}
 .pc-back::after{content:"";position:absolute;inset:12px;border:1px solid #b08a3e;border-radius:8px;opacity:.7;pointer-events:none}
 .pc-back h3{margin:0;font:italic 400 30px/1.1 Georgia,serif;color:#e9cf93}
+.pc-age{position:absolute;left:150px;top:166px;width:48px;height:48px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,#fbe9b0,#d6b25e 55%,#9b7a2c);box-shadow:0 4px 10px #0004,0 0 0 2px #f8f1e0,0 0 0 3.5px #b08a3e;color:#3a2037;z-index:2;animation:pc-wig2 3.2s ease-in-out infinite}
+.pc-age b{font:700 19px/1 Georgia,serif}
+.pc-age span{font-size:9px;line-height:1;margin-top:1px}
+@keyframes pc-wig2{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
+.pc-wn{font:500 9.5px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#bba5b6;opacity:.85}
+.pc-rise{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pc-rise i{position:absolute;bottom:-8%;font-style:normal;opacity:0;animation:pc-rise linear infinite;filter:drop-shadow(0 0 6px #e98aa066)}
+.pc-sec:not(.pc-in) .pc-rise i{animation-play-state:paused}
+@keyframes pc-rise{0%{transform:translate3d(0,0,0) scale(.7);opacity:0}12%{opacity:.85}100%{transform:translate3d(var(--sx),-112svh,0) scale(1.15);opacity:0}}
 .pc-back p{margin:0;font:400 13.5px/1.55 Georgia,serif;color:#f3e6c8cc}
 .pc-star{color:#b08a3e;font-size:16px;line-height:1;display:inline-block;animation:pc-spin 6s linear infinite}
 @keyframes pc-spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.3)}100%{transform:rotate(360deg) scale(1)}}
@@ -607,7 +676,7 @@ const css = `
 @keyframes pc-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .pc-tap{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#bba5b6;pointer-events:none;animation:pc-pulse 2.2s ease-in-out infinite}
 @keyframes pc-pulse{0%,100%{opacity:.4}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.pc-in .pc-lan{animation:pc-drop .01ms forwards}.pc-tw,.pc-bob,.pc-nm,.pc-sheen,.pc-star,.pc-tap{animation:none}.pc-fall{display:none}.pc-ft{opacity:1;animation:none!important}.pc-nm{-webkit-text-fill-color:#3a2037}}
+@media(prefers-reduced-motion:reduce){.pc-in .pc-lan{animation:pc-drop .01ms forwards}.pc-tw,.pc-bob,.pc-nm,.pc-sheen,.pc-star,.pc-tap,.pc-age{animation:none}.pc-fall,.pc-rise{display:none}.pc-ft{opacity:1;animation:none!important}.pc-nm{-webkit-text-fill-color:#3a2037}}
 `;
 
 // Evening party background (string lights, balloons, glowing bokeh, confetti) drawn in code, no image file needed
@@ -632,6 +701,19 @@ const FALL = (() => {
     delay: rd(r() * -14),
     dx: Math.round((r() - 0.5) * 140),
     rot: Math.round(360 + r() * 720),
+  }));
+})();
+
+// upar udte hue dil (fixed pattern, SSR-safe)
+const RISE = (() => {
+  const r = rng(5);
+  return Array.from({ length: 12 }, () => ({
+    left: rd(4 + r() * 92),
+    size: Math.round(14 + r() * 16),
+    dur: rd(9 + r() * 8),
+    delay: rd(r() * -16),
+    sx: Math.round((r() - 0.5) * 80),
+    e: ["💖", "💗", "💕", "🌸", "✨"][Math.floor(r() * 5)],
   }));
 })();
 
@@ -864,6 +946,14 @@ type BurstItem = {
   d: number;
 };
 
+const DEFAULT_WISHES = [
+  "Tumhari muskaan hi mere liye sabse pyara birthday gift hai. 🎂",
+  "Ye saal tumhare saare sapne sach kare, hamesha khush rehna.",
+  "Tum meri life ka sabse khoobsurat hissa ho. 💖",
+  "Umar kitni bhi badhe, tum hamesha meri favourite rehna.",
+  "Aaj bas ek hi wish: tum yun hi hasti raho. ✨",
+];
+
 export function PendulumCard({
   photo,
   name = "Sweety",
@@ -873,7 +963,9 @@ export function PendulumCard({
   bg,
   footer = "Born to shine, one more year of you.",
   backTitle = "Happy Birthday!",
-  backText = "Wishing you a year full of smiles, love and everything you wish for.",
+  backText,
+  backTexts,
+  age = 26,
   className = "",
 }: CardProps) {
   const ref = useRef<HTMLElement>(null);
@@ -881,10 +973,17 @@ export function PendulumCard({
   const wobRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [flipped, setFlipped] = useState(false);
+  const [wishIdx, setWishIdx] = useState(0);
   const [burst, setBurst] = useState<{ id: number; items: BurstItem[] } | null>(
     null,
   );
   const burstId = useRef(0);
+  const wishes = backTexts?.length
+    ? backTexts
+    : backText
+      ? [backText]
+      : DEFAULT_WISHES;
+  const wishNo = wishIdx % wishes.length;
 
   // Card drops in and starts swinging when the section scrolls into view
   useEffect(() => {
@@ -956,6 +1055,8 @@ export function PendulumCard({
     if (!card || !hop || !wob || busy.current) return;
     const from = angle.current;
     const to = from + 180;
+    // peeche se aage palatte waqt agla wish taiyaar (card beech me edge-on hota hai tab text badalta hai)
+    if (from % 360 !== 0) setTimeout(() => setWishIdx((i) => i + 1), 700);
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -1075,6 +1176,26 @@ export function PendulumCard({
         ))}
       </div>
 
+      {/* upar udte dil */}
+      <div className="pc-rise" aria-hidden="true">
+        {RISE.map((h, i) => (
+          <i
+            key={i}
+            style={
+              {
+                left: `${h.left}%`,
+                fontSize: h.size,
+                animationDuration: `${h.dur}s`,
+                animationDelay: `${h.delay}s`,
+                "--sx": `${h.sx}px`,
+              } as CSSProperties
+            }
+          >
+            {h.e}
+          </i>
+        ))}
+      </div>
+
       <div className="pc-lan">
         <div ref={hopRef} className="pc-hop">
           <svg viewBox="0 0 120 190" aria-hidden="true">
@@ -1122,6 +1243,12 @@ export function PendulumCard({
                       src={photo || placeholder(280)}
                     />
                   </div>
+                  {age > 0 && (
+                    <div className="pc-age">
+                      <b>{age}</b>
+                      <span>🎂</span>
+                    </div>
+                  )}
                   <div className="pc-nm">{name}</div>
                   <div className="pc-ln">{line}</div>
                   <div className="pc-perf" />
@@ -1134,7 +1261,10 @@ export function PendulumCard({
                 <div className="pc-face pc-back">
                   <span className="pc-star">✦</span>
                   <h3>{backTitle}</h3>
-                  <p>{backText}</p>
+                  <p>{wishes[wishNo]}</p>
+                  <small className="pc-wn">
+                    Wish {wishNo + 1} / {wishes.length}
+                  </small>
                   <span className="pc-star" style={{ animationDelay: "-3s" }}>
                     ✦
                   </span>
@@ -1170,7 +1300,7 @@ export function PendulumCard({
       )}
 
       <p className="pc-ft">{footer}</p>
-      <p className="pc-tap">Tap the card</p>
+      <p className="pc-tap">Card ko tap karo 💌</p>
     </section>
   );
 }
