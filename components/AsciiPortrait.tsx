@@ -2,10 +2,14 @@
 
 // Colourful animated ASCII portrait (canvas). Koi image file nahi chahiye.
 // Use: <AsciiPortrait />  ya  <AsciiPortrait className="mx-auto" caption="Happy Birthday" petals={90} />
+// Flow: pehle cake dikhta hai -> tap karo = candles bujhengi + music shuru + cake kat-ta hai -> phir portrait reveal.
 // Effects: decode-reveal, "HAPPY BIRTHDAY GOLU" ASCII banner (portrait ke neeche), udte hue ballons,
-// sakura petals, uthte dil, chamakti light-sweep, sparkle, mouse/touch ripple.
+// sakura petals, uthte dil, chamakti light-sweep, sparkle, mouse/touch ripple, background music (mute button).
+// Music file: public/ami-dur-hote.mp3  (ya music="/koi-aur.mp3" prop do)
+// AUTOPLAY: page khulte hi gana try hota hai. Browser ne roka to muted chalta hai aur
+// user ke pehle touch/click/key par awaaz aa jati hai.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const COLS = 140;
 const ROWS = 88;
@@ -212,17 +216,38 @@ const BANNER_NAME: string[] = [
 ];
 const NAME_SCALE = 1.45; // naam ka size (upar wali line se kitna bada)
 
+// cake: har row (text, kis type ki row hai)
+const CAKE_ROWS: [string, string][] = [
+  ["          !   !   !          ", "candle"],
+  ["          |   |   |          ", "candle"],
+  ["       (~~~~~~~~~~~~~)       ", "frost"],
+  ["       | * o * o * o |       ", "deco"],
+  ["       '-------------'       ", "base"],
+  ["   (~~~~~~~~~~~~~~~~~~~~~)   ", "frost"],
+  ["   | o ~ o ~ o ~ o ~ o ~ |   ", "deco"],
+  ["   |#####################|   ", "sponge"],
+  ["   '---------------------'   ", "base"],
+  ["\\___________________________/", "plate"],
+];
+const CANDLE_OFFS = [-4, 0, 4]; // candles cake ke beech se kitne akshar door hain
+const CAKE_W = 29;
+
 type Props = {
   caption?: string;
   color?: string;
   background?: string;
   petals?: number;
   className?: string;
+  music?: string; // public folder wali mp3 ka path
 };
 
 function startAscii(
   canvas: HTMLCanvasElement,
-  opts: { background: string; petals: number },
+  opts: {
+    background: string;
+    petals: number;
+    audio: HTMLAudioElement | null;
+  },
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
@@ -250,6 +275,14 @@ function startAscii(
     "#7dffb2",
   ];
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+  const audio = opts.audio;
+  const tryPlay = () => {
+    if (!audio || !audio.paused) return;
+    audio.play().catch(() => {
+      audio.muted = true; // muted autoplay hamesha allowed hai
+      audio.play().catch(() => {});
+    });
+  };
 
   // ---- har akshar ka rang (data me hi baked hai)
   const flat = COLORS.join("");
@@ -473,6 +506,184 @@ function startAscii(
     ctx.globalAlpha = 1;
   };
 
+  // ---- cake + candles + confetti + cake cutting
+  let fsC = 12,
+    cwC = 7,
+    lhC = 13;
+  const cake = { top: 0, h: 0, x0: 0, y0: 0, x1: 0, y1: 0 };
+  let tapAt = -1, // kis time par tap hua (-1 = abhi nahi)
+    revealAt = -1, // portrait reveal kab shuru
+    splitBurst = false;
+  const CUT_DELAY = 1.1; // candles bujhne ke kitni der baad kaatna shuru
+  const CUT_TIME = 0.8; // knife upar se neeche
+  const SPLIT_TIME = 1.2; // cake ke do tukde alag hote hain
+  const REVEAL_GAP = 3.0; // tap ke kitni der baad portrait reveal
+  const CANDLE_COL = ["#ff9ec4", "#fff4f8", "#9fd8ff"];
+  const colorFor = (kind: string, k: number, chr: string): string => {
+    switch (kind) {
+      case "candle": {
+        const i = CANDLE_OFFS.indexOf(k - (CAKE_W - 1) / 2);
+        return CANDLE_COL[(i < 0 ? 0 : i) % CANDLE_COL.length];
+      }
+      case "frost":
+        return k % 2 ? "#fff0f6" : "#ffc2d9";
+      case "deco":
+        return "|()'".includes(chr) ? "#ffe0ee" : BCOLORS[k % BCOLORS.length];
+      case "sponge":
+        return chr === "#" ? "#e8a860" : "#ffe0ee";
+      case "base":
+        return "#d9965a";
+      default:
+        return "#cfc4d6";
+    }
+  };
+
+  type C = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    max: number;
+    c: string;
+    ch: string;
+    s: number;
+  };
+  let conf: C[] = [];
+  const CONF_CH = ["*", "+", "o", "♥", "~", "•", "%"];
+  const burst = (x: number, y: number) => {
+    if (reduce) return;
+    for (let i = 0; i < 80; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+      const sp = 140 + Math.random() * 340;
+      conf.push({
+        x,
+        y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 0,
+        max: 1.6 + Math.random() * 1.2,
+        c: BCOLORS[(Math.random() * BCOLORS.length) | 0],
+        ch: CONF_CH[(Math.random() * CONF_CH.length) | 0],
+        s: 10 + Math.random() * 10,
+      });
+    }
+  };
+  const drawConfetti = (dt: number) => {
+    if (!conf.length) return;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = conf.length - 1; i >= 0; i--) {
+      const p = conf[i];
+      p.life += dt;
+      if (p.life >= p.max) {
+        conf.splice(i, 1);
+        continue;
+      }
+      p.vy += 520 * dt;
+      p.vx *= 0.992;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      ctx.globalAlpha = clamp01(1 - p.life / p.max);
+      ctx.fillStyle = p.c;
+      ctx.font = font(p.s, 700);
+      ctx.fillText(p.ch, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  const drawCake = (t: number) => {
+    const aIn = clamp01((t - 0.4) / 1.0);
+    if (aIn <= 0) return;
+    const blown = tapAt >= 0;
+    const cutStart = tapAt + CUT_DELAY;
+    const splitStart = cutStart + CUT_TIME;
+    const cutP = blown ? clamp01((t - cutStart) / CUT_TIME) : 0;
+    const splitP = blown ? clamp01((t - splitStart) / SPLIT_TIME) : 0;
+    if (splitP >= 1) return;
+    const ease = splitP * splitP;
+    const a = aIn * (1 - clamp01((splitP - 0.35) / 0.65));
+    const cx = W / 2;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.globalAlpha = a;
+    ctx.font = font(fsC, 700);
+    for (let r = 0; r < CAKE_ROWS.length; r++) {
+      const [txt, kind] = CAKE_ROWS[r];
+      const y = cake.top + r * lhC + lhC / 2 + ease * lhC * 2;
+      for (let k = 0; k < txt.length; k++) {
+        const chr = txt[k];
+        if (chr === " ") continue;
+        const dx = k - (txt.length - 1) / 2;
+        const side = dx <= 0 ? -1 : 1;
+        ctx.fillStyle = colorFor(kind, k, chr);
+        ctx.fillText(chr, cx + dx * cwC + side * ease * cwC * 7, y);
+      }
+    }
+    // flames (jalti hui) ya dhuan (bujhne ke baad)
+    const fy = cake.top - lhC * 0.1;
+    for (let i = 0; i < CANDLE_OFFS.length; i++) {
+      const x = cx + CANDLE_OFFS[i] * cwC;
+      if (!blown) {
+        const f1 = Math.sin(t * 11 + i * 1.9);
+        const f2 = Math.sin(t * 17 + i * 3.1);
+        const s = fsC * (1.5 + f1 * 0.18);
+        ctx.shadowColor = "#ff9a3c";
+        ctx.shadowBlur = fsC * 1.2;
+        ctx.fillStyle = "#ffcf4a";
+        ctx.font = font(s, 800);
+        ctx.globalAlpha = a;
+        ctx.fillText("^", x + f2 * cwC * 0.12, fy - s * 0.35);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#fff6c8";
+        ctx.font = font(s * 0.55, 800);
+        ctx.fillText("'", x + f2 * cwC * 0.1, fy - s * 0.2);
+      } else if (t - tapAt < 2.2) {
+        const e = t - tapAt;
+        for (let j = 0; j < 3; j++) {
+          ctx.globalAlpha = a * Math.max(0, 1 - e / 2.2) * 0.55;
+          ctx.fillStyle = "#cfc7d8";
+          ctx.font = font(fsC * (0.9 + j * 0.2), 600);
+          ctx.fillText(
+            j % 2 ? "~" : ".",
+            x + Math.sin(e * 4 + i + j) * cwC * 0.7,
+            fy - e * 34 - j * 9,
+          );
+        }
+      }
+    }
+    ctx.shadowBlur = 0;
+    // knife: beech se upar se neeche cheerta hai
+    if (blown && cutP > 0 && splitP < 0.3) {
+      const endY = cake.top + cutP * cake.h;
+      ctx.font = font(fsC, 800);
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "#ffd9e6";
+      ctx.shadowBlur = fsC * 0.9;
+      ctx.globalAlpha = 1 - splitP / 0.3;
+      for (let y = cake.top - lhC; y < endY; y += lhC * 0.8) {
+        ctx.fillText("|", cx, y);
+      }
+      ctx.fillText("v", cx, endY + lhC * 0.2);
+      ctx.shadowBlur = 0;
+    }
+    // hint (tap se pehle)
+    if (!blown) {
+      ctx.font = `italic 600 ${Math.max(12, fsC * 0.95)}px Georgia, serif`;
+      ctx.shadowColor = "#000";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#ffd9e6";
+      ctx.globalAlpha = a * (0.65 + 0.35 * Math.sin(t * 2.4));
+      ctx.fillText(
+        "wish maango, phir cake par tap karo ✨",
+        cx,
+        cake.top - lhC * 2.4,
+      );
+    }
+    ctx.restore();
+  };
+
   const layout = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.clientWidth;
@@ -511,6 +722,26 @@ function startAscii(
     bw = BUW * bcw;
     bx = (W - bw) / 2;
     by = freeTop + Math.max(0, (avail - BUH * bch) / 2);
+
+    // cake: poori screen ke beech me (cake-cutting intro)
+    fsC = Math.max(
+      11,
+      Math.min(
+        24,
+        (W * 0.9) / (CAKE_W * 0.6),
+        H / ((CAKE_ROWS.length + 6) * 1.05),
+      ),
+    );
+    ctx.font = font(fsC, 700);
+    cwC = ctx.measureText("M").width;
+    lhC = fsC * 1.05;
+    const cakeH = CAKE_ROWS.length * lhC;
+    cake.h = cakeH;
+    cake.top = H / 2 - cakeH / 2 + lhC;
+    cake.x0 = W / 2 - (CAKE_W * cwC) / 2 - 24;
+    cake.x1 = W / 2 + (CAKE_W * cwC) / 2 + 24;
+    cake.y0 = cake.top - lhC * 3;
+    cake.y1 = cake.top + cakeH + 24;
   };
 
   const REVEAL = 3.4;
@@ -523,6 +754,11 @@ function startAscii(
     tNow = t;
     const dt = Math.min((now - (last || now)) / 1000, 0.05);
     last = now;
+    if (tapAt >= 0 && !splitBurst && t >= tapAt + CUT_DELAY + CUT_TIME) {
+      splitBurst = true;
+      burst(W / 2, cake.top + cake.h / 2);
+    }
+    const rt = revealAt >= 0 ? t - revealAt : -1; // portrait reveal ka clock
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = "source-over";
@@ -534,12 +770,14 @@ function startAscii(
 
     if (!reduce) drawBalloons(t, dt); // portrait ke peeche
 
-    const rev = reduce ? 2 : t / REVEAL;
+    const rev = rt < 0 ? 0 : reduce ? 2 : rt / REVEAL;
 
     ctx.save();
     ctx.translate(ox, oy);
 
-    if (rev < 1) {
+    if (rt < 0) {
+      // cake stage: portrait abhi nahi dikhega
+    } else if (rev < 1) {
       const e = 1 - Math.pow(1 - rev, 2.2);
       const scanY = e * (ph + ch * 8);
       ctx.save();
@@ -580,7 +818,7 @@ function startAscii(
 
     if (rev >= 1 && !reduce) {
       const cyc = 6.5;
-      const phs = ((t - REVEAL) % cyc) / cyc;
+      const phs = ((rt - REVEAL) % cyc) / cyc;
       if (phs < 0.4) {
         const pos = -20 + (phs / 0.4) * (COLS + ROWS * 0.4 + 40);
         ctx.globalCompositeOperation = "lighter";
@@ -680,7 +918,7 @@ function startAscii(
 
     ctx.restore();
 
-    drawBanner(t);
+    drawBanner(rt);
 
     if (!reduce) {
       const wind = Math.sin(t * 0.35) * 14 + Math.sin(t * 0.9) * 5;
@@ -716,6 +954,9 @@ function startAscii(
       }
       ctx.globalAlpha = 1;
     }
+
+    drawCake(t);
+    drawConfetti(dt);
   };
 
   const onMove = (e: PointerEvent) => {
@@ -724,11 +965,22 @@ function startAscii(
     py = ((e.clientY - r.top) / r.height) * H;
     pTarget = 1;
   };
+  // cake par tap: music shuru + candles bujhao + cake kaato + phir reveal
+  const onDown = (e: PointerEvent) => {
+    onMove(e);
+    tryPlay(); // user gesture hai, isliye browser music allow karta hai
+    if (tapAt >= 0 || tNow < 1.2) return; // cake abhi aa hi raha hai / ho chuka
+    if (px >= cake.x0 && px <= cake.x1 && py >= cake.y0 && py <= cake.y1) {
+      tapAt = tNow;
+      revealAt = tNow + REVEAL_GAP;
+      burst(W / 2, cake.top);
+    }
+  };
   const onLeave = () => {
     pTarget = 0;
   };
   canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("pointerdown", onMove);
+  canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointerleave", onLeave);
   canvas.addEventListener("pointerup", onLeave);
   const ro = new ResizeObserver(layout);
@@ -741,7 +993,13 @@ function startAscii(
         t0 = 0;
         last = 0;
         sparks.length = 0;
+        tapAt = -1;
+        revealAt = -1;
+        splitBurst = false;
+        conf = [];
+        tryPlay(); // autoplay: awaaz ke saath, warna muted
       }
+      if (!v && visible && audio) audio.pause();
       visible = v;
     },
     { threshold: 0.5 },
@@ -757,24 +1015,67 @@ function startAscii(
     ro.disconnect();
     io.disconnect();
     canvas.removeEventListener("pointermove", onMove);
-    canvas.removeEventListener("pointerdown", onMove);
+    canvas.removeEventListener("pointerdown", onDown);
     canvas.removeEventListener("pointerleave", onLeave);
     canvas.removeEventListener("pointerup", onLeave);
   };
 }
 
 export default function AsciiPortrait({
-  caption = "",
+  caption = "Happy Birthday ✦",
   color = "#f3e6c8",
   background = "#0c0710",
   petals = 70,
   className = "",
+  music = "/ami-dur-hote.mp3",
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const mutedRef = useRef(false);
+  const [muted, setMuted] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    return startAscii(ref.current, { background, petals });
-  }, [background, petals]);
+    let audio: HTMLAudioElement | null = null;
+    if (music) {
+      audio = new Audio(music);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.volume = 0.8;
+      audioRef.current = audio;
+    }
+    // AUTOPLAY unlock: user ka pehla touch/click/key aate hi gana unmute hokar chalne lagta hai
+    const events = ["pointerup", "touchend", "keydown", "click"] as const;
+    const unlock = () => {
+      if (!audio) return;
+      audio.muted = mutedRef.current; // user ne mute button dabaya ho to uska hukm
+      audio
+        .play()
+        .then(() => {
+          events.forEach((ev) => window.removeEventListener(ev, unlock));
+        })
+        .catch(() => {});
+    };
+    events.forEach((ev) =>
+      window.addEventListener(ev, unlock, { passive: true }),
+    );
+
+    const stop = startAscii(ref.current, { background, petals, audio });
+    return () => {
+      stop();
+      events.forEach((ev) => window.removeEventListener(ev, unlock));
+      if (audio) {
+        audio.pause();
+        audio.src = "";
+      }
+      audioRef.current = null;
+    };
+  }, [background, petals, music]);
+  const toggleMute = () => {
+    const next = !muted;
+    mutedRef.current = next;
+    if (audioRef.current) audioRef.current.muted = next;
+    setMuted(next);
+  };
 
   return (
     <div
@@ -788,7 +1089,7 @@ export default function AsciiPortrait({
       <canvas
         ref={ref}
         role="img"
-        aria-label="Colourful ASCII art portrait with Happy Birthday banner and balloons"
+        aria-label="Birthday cake cutting intro, then a colourful ASCII art portrait with Happy Birthday banner and balloons"
         style={{
           position: "absolute",
           inset: 0,
@@ -800,6 +1101,31 @@ export default function AsciiPortrait({
           userSelect: "none",
         }}
       />
+      {music && (
+        <button
+          type="button"
+          onClick={toggleMute}
+          onPointerDown={(e) => e.stopPropagation()}
+          aria-label={muted ? "Music chalu karo" : "Music mute karo"}
+          style={{
+            position: "absolute",
+            top: "max(12px, env(safe-area-inset-top))",
+            right: 12,
+            zIndex: 2,
+            width: 36,
+            height: 36,
+            borderRadius: "50%",
+            border: "1px solid rgba(255,200,220,.35)",
+            background: "rgba(12,7,16,.55)",
+            color: "#ffd9e6",
+            fontSize: 16,
+            lineHeight: 1,
+            cursor: "pointer",
+          }}
+        >
+          {muted ? "🔇" : "🔊"}
+        </button>
+      )}
       {caption && (
         <div
           className="ascii-cap"
