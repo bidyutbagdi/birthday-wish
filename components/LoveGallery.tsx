@@ -505,7 +505,8 @@ export default function LoveGallery() {
       <div
         className={`${handwriting.className} absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 rotate-[-2deg] rounded-md bg-yellow-200 px-4 py-2 text-lg sm:text-2xl text-neutral-700 shadow-lg pointer-events-none whitespace-nowrap`}
       >
-        Aaj ka din sirf tumhara hai 🎂
+        তোর সব স্বপ্ন পূরণ হোক, <br />
+        মুখের হাসিটা কখনো হারিয়ে না যাক 🎂❤️
       </div>
     </div>
   );

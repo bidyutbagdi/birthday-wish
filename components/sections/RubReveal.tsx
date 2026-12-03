@@ -123,7 +123,7 @@ export function RubReveal({
   kicker = "~  Wishing you a very  ~",
   wish = "To the most beautiful soul, may your year ahead shine as brightly as your smile.",
   hint = "UNGLI SE RUB KARO",
-  note = "Surprise! Tum sach mein sabse khaas ho 💖",
+  note = "Surprise! You truly are one of a kind. 💖",
   className = "",
 }: RubProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -947,16 +947,23 @@ type BurstItem = {
 };
 
 const DEFAULT_WISHES = [
-  "Tumhari muskaan hi mere liye sabse pyara birthday gift hai. 🎂",
-  "Ye saal tumhare saare sapne sach kare, hamesha khush rehna.",
-  "Tum meri life ka sabse khoobsurat hissa ho. 💖",
-  "Umar kitni bhi badhe, tum hamesha meri favourite rehna.",
-  "Aaj bas ek hi wish: tum yun hi hasti raho. ✨",
+  "You came into my life like spring",
+  "And quietly painted my world with colours of love",
+  "In your smile, I find my happiness",
+  "In your eyes, I see reflections of my dreams",
+
+  "May every season of your life be beautiful",
+  "May every dream find its way to reality",
+  "Let time change and days pass by",
+  "But your place in my heart shall remain forever",
+
+  "Happy Birthday, my Goluu",
+  "Stay with me, in every tomorrow. ❤️",
 ];
 
 export function PendulumCard({
   photo,
-  name = "Sweety",
+  name = "Goluu...",
   line = "Queen of smiles & late night chats",
   small = "Official birthday girl",
   pass = "Birthday Pass",
@@ -1300,7 +1307,7 @@ export function PendulumCard({
       )}
 
       <p className="pc-ft">{footer}</p>
-      <p className="pc-tap">Card ko tap karo 💌</p>
+      <p className="pc-tap">কার্ডে ১০ বার ট্যাপ করো, আর কথাগুলো পড়ো। 💌</p>
     </section>
   );
 }

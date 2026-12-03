@@ -85,7 +85,7 @@ export default function Home() {
           rub={{
             photo: "/ref/gb.png",
             heading: "Happy Birthday",
-            wish: "Yahan apna birthday message likhein.",
+            wish: "পাতার ওপর আঙুল দিয়ে ঘষো ❤️",
           }}
           card={{
             photo: "/ref/gb.png",

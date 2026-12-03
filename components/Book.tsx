@@ -262,7 +262,7 @@ function buildPages(k: number): string {
 }
 
 export default function PhotoBirthdayBook({
-  name = "Sweety",
+  name = "Goluu...",
   title = "Happy Birthday",
 }: Props) {
   const tbRef = useRef<HTMLDivElement>(null);
@@ -519,7 +519,8 @@ export default function PhotoBirthdayBook({
       </div>
 
       <p className="bk-hint" ref={hintRef}>
-        <span>👆</span> page palto: swipe ya drag karo
+        <span>👆</span> পাতা উল্টাতে সোয়াইপ করো অথবা বইয়ের পাতায় স্পর্শ করো
+        ❤️
       </p>
 
       <style

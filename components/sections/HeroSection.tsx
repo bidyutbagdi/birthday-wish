@@ -490,7 +490,7 @@ export const HeroSection = () => {
           </svg>
         </button>
         <p className="bd-hint bd-serif">
-          Goluu, candle par <b>tap</b> karo aur wish maango
+          Goluu, candle er <b>Upor Touch</b> kor aur wish Chai Vogoban er kache
         </p>
       </div>
 
@@ -563,7 +563,7 @@ export const HeroSection = () => {
           You are my forever. ❤️🫂
         </p>
         <button type="button" className="bd-again" onClick={replay}>
-          🕯️ Phir se candle jalao
+          Abar candle jala🕯️
         </button>
       </div>
     </section>
